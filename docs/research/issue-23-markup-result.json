@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-01T20:29:42.956Z",
+  "startedAt": "2026-12-01T20:46:02.971Z",
   "repoSha": "11e9cb828b43ed2ef6b738e35c5cb5124f43cd36",
   "node": "v26.7.0",
   "providerCalls": 0,
@@ -9,7 +9,7 @@
       "event": "usage_event",
       "usage": {
         "date": "2026-12-01",
-        "checkedAt": "2026-12-01T20:29:43.003Z",
+        "checkedAt": "2026-12-01T20:46:03.000Z",
         "route": "edit",
         "outcome": "success",
         "statusCode": 200,
@@ -17,7 +17,7 @@
         "provider": "workers-ai",
         "model": "@cf/black-forest-labs/flux-2-klein-4b",
         "imageCount": 1,
-        "durationMs": 11,
+        "durationMs": 7,
         "estimatedCostUsd": 0.003,
         "attempt": 1,
         "batchIndex": ""
@@ -27,115 +27,7 @@
       "event": "usage_event",
       "usage": {
         "date": "2026-12-01",
-        "checkedAt": "2026-12-01T20:29:43.010Z",
-        "route": "edit",
-        "outcome": "success",
-        "statusCode": 200,
-        "errorCode": "",
-        "provider": "workers-ai",
-        "model": "@cf/black-forest-labs/flux-2-klein-4b",
-        "imageCount": 1,
-        "durationMs": 4,
-        "estimatedCostUsd": 0.003,
-        "attempt": 1,
-        "batchIndex": ""
-      }
-    },
-    {
-      "event": "usage_event",
-      "usage": {
-        "date": "2026-12-01",
-        "checkedAt": "2026-12-01T20:29:43.013Z",
-        "route": "edit",
-        "outcome": "success",
-        "statusCode": 200,
-        "errorCode": "",
-        "provider": "workers-ai",
-        "model": "@cf/black-forest-labs/flux-2-klein-4b",
-        "imageCount": 1,
-        "durationMs": 2,
-        "estimatedCostUsd": 0.003,
-        "attempt": 1,
-        "batchIndex": ""
-      }
-    },
-    {
-      "event": "usage_event",
-      "usage": {
-        "date": "2026-12-01",
-        "checkedAt": "2026-12-01T20:29:43.033Z",
-        "route": "edit",
-        "outcome": "success",
-        "statusCode": 200,
-        "errorCode": "",
-        "provider": "workers-ai",
-        "model": "@cf/black-forest-labs/flux-2-klein-4b",
-        "imageCount": 1,
-        "durationMs": 2,
-        "estimatedCostUsd": 0.003,
-        "attempt": 1,
-        "batchIndex": ""
-      }
-    },
-    {
-      "event": "usage_event",
-      "usage": {
-        "date": "2026-12-01",
-        "checkedAt": "2026-12-01T20:29:43.035Z",
-        "route": "edit",
-        "outcome": "success",
-        "statusCode": 200,
-        "errorCode": "",
-        "provider": "workers-ai",
-        "model": "@cf/black-forest-labs/flux-2-klein-4b",
-        "imageCount": 1,
-        "durationMs": 2,
-        "estimatedCostUsd": 0.003,
-        "attempt": 1,
-        "batchIndex": ""
-      }
-    },
-    {
-      "event": "usage_event",
-      "usage": {
-        "date": "2026-12-01",
-        "checkedAt": "2026-12-01T20:29:43.037Z",
-        "route": "edit",
-        "outcome": "success",
-        "statusCode": 200,
-        "errorCode": "",
-        "provider": "workers-ai",
-        "model": "@cf/black-forest-labs/flux-2-klein-4b",
-        "imageCount": 1,
-        "durationMs": 1,
-        "estimatedCostUsd": 0.003,
-        "attempt": 1,
-        "batchIndex": ""
-      }
-    },
-    {
-      "event": "usage_event",
-      "usage": {
-        "date": "2026-12-01",
-        "checkedAt": "2026-12-01T20:29:43.053Z",
-        "route": "edit",
-        "outcome": "success",
-        "statusCode": 200,
-        "errorCode": "",
-        "provider": "workers-ai",
-        "model": "@cf/black-forest-labs/flux-2-klein-4b",
-        "imageCount": 1,
-        "durationMs": 2,
-        "estimatedCostUsd": 0.003,
-        "attempt": 1,
-        "batchIndex": ""
-      }
-    },
-    {
-      "event": "usage_event",
-      "usage": {
-        "date": "2026-12-01",
-        "checkedAt": "2026-12-01T20:29:43.056Z",
+        "checkedAt": "2026-12-01T20:46:03.004Z",
         "route": "edit",
         "outcome": "success",
         "statusCode": 200,
@@ -153,7 +45,115 @@
       "event": "usage_event",
       "usage": {
         "date": "2026-12-01",
-        "checkedAt": "2026-12-01T20:29:43.059Z",
+        "checkedAt": "2026-12-01T20:46:03.007Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 2,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.026Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 2,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.030Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 3,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.032Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 2,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.049Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 2,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.053Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 1,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.055Z",
         "route": "edit",
         "outcome": "success",
         "statusCode": 200,
@@ -172,7 +172,7 @@
     {
       "id": "recolor",
       "arm": "A",
-      "time": "2026-12-01T20:29:43.005Z",
+      "time": "2026-12-01T20:46:03.001Z",
       "roi": [
         24,
         49,
@@ -195,7 +195,7 @@
         "parts": [
           {
             "name": "prompt",
-            "value": "???券?image 0 = 瑽???靽格撟漲嚗銝准??誘隤踵嚗??雁?????湧?瑽?????Recolor only the leftmost blue tile to orange. Preserve everything else."
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Recolor only the leftmost blue tile to orange. Preserve everything else."
           },
           {
             "name": "input_image_0",
@@ -219,7 +219,7 @@
     {
       "id": "recolor",
       "arm": "B",
-      "time": "2026-12-01T20:29:43.010Z",
+      "time": "2026-12-01T20:46:03.005Z",
       "roi": [
         24,
         49,
@@ -243,7 +243,7 @@
         "parts": [
           {
             "name": "prompt",
-            "value": "???券?image 0 = 瑽???靽格撟漲嚗銝准??誘隤踵嚗??雁?????湧?瑽?????Recolor only the leftmost blue tile to orange. Preserve everything else."
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Recolor only the leftmost blue tile to orange. Preserve everything else."
           },
           {
             "name": "input_image_0",
@@ -274,7 +274,7 @@
     {
       "id": "recolor",
       "arm": "C",
-      "time": "2026-12-01T20:29:43.013Z",
+      "time": "2026-12-01T20:46:03.008Z",
       "roi": [
         24,
         49,
@@ -298,7 +298,7 @@
         "parts": [
           {
             "name": "prompt",
-            "value": "???券?image 0 = 瑽???image 1 = 瑽???靽格撟漲嚗銝准??誘隤踵嚗??雁?????湧?瑽?????Recolor only the leftmost blue tile to orange. Preserve everything else."
+            "value": "參考圖用途：image 0 = 構圖參考；image 1 = 風格參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Recolor only the leftmost blue tile to orange. Preserve everything else."
           },
           {
             "name": "input_image_0",
@@ -329,7 +329,7 @@
     {
       "id": "move",
       "arm": "A",
-      "time": "2026-12-01T20:29:43.033Z",
+      "time": "2026-12-01T20:46:03.027Z",
       "roi": [
         80,
         31,
@@ -352,7 +352,7 @@
         "parts": [
           {
             "name": "prompt",
-            "value": "???券?image 0 = 瑽???靽格撟漲嚗銝准??誘隤踵嚗??雁?????湧?瑽?????Move only the middle red tile straight up by 40 pixels. Preserve everything else."
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Move only the middle red tile straight up by 40 pixels. Preserve everything else."
           },
           {
             "name": "input_image_0",
@@ -376,7 +376,7 @@
     {
       "id": "move",
       "arm": "B",
-      "time": "2026-12-01T20:29:43.036Z",
+      "time": "2026-12-01T20:46:03.030Z",
       "roi": [
         80,
         31,
@@ -400,7 +400,7 @@
         "parts": [
           {
             "name": "prompt",
-            "value": "???券?image 0 = 瑽???靽格撟漲嚗銝准??誘隤踵嚗??雁?????湧?瑽?????Move only the middle red tile straight up by 40 pixels. Preserve everything else."
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Move only the middle red tile straight up by 40 pixels. Preserve everything else."
           },
           {
             "name": "input_image_0",
@@ -431,7 +431,7 @@
     {
       "id": "move",
       "arm": "C",
-      "time": "2026-12-01T20:29:43.038Z",
+      "time": "2026-12-01T20:46:03.032Z",
       "roi": [
         80,
         31,
@@ -455,7 +455,7 @@
         "parts": [
           {
             "name": "prompt",
-            "value": "???券?image 0 = 瑽???image 1 = 瑽???靽格撟漲嚗銝准??誘隤踵嚗??雁?????湧?瑽?????Move only the middle red tile straight up by 40 pixels. Preserve everything else."
+            "value": "參考圖用途：image 0 = 構圖參考；image 1 = 風格參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Move only the middle red tile straight up by 40 pixels. Preserve everything else."
           },
           {
             "name": "input_image_0",
@@ -486,7 +486,7 @@
     {
       "id": "local",
       "arm": "A",
-      "time": "2026-12-01T20:29:43.053Z",
+      "time": "2026-12-01T20:46:03.050Z",
       "roi": [
         104,
         67,
@@ -509,7 +509,7 @@
         "parts": [
           {
             "name": "prompt",
-            "value": "???券?image 0 = 瑽???靽格撟漲嚗銝准??誘隤踵嚗??雁?????湧?瑽?????Change only the lower-right cyan label on the blue panel to green. Preserve everything else."
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Change only the lower-right cyan label on the blue panel to green. Preserve everything else."
           },
           {
             "name": "input_image_0",
@@ -533,7 +533,7 @@
     {
       "id": "local",
       "arm": "B",
-      "time": "2026-12-01T20:29:43.056Z",
+      "time": "2026-12-01T20:46:03.053Z",
       "roi": [
         104,
         67,
@@ -557,7 +557,7 @@
         "parts": [
           {
             "name": "prompt",
-            "value": "???券?image 0 = 瑽???靽格撟漲嚗銝准??誘隤踵嚗??雁?????湧?瑽?????Change only the lower-right cyan label on the blue panel to green. Preserve everything else."
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Change only the lower-right cyan label on the blue panel to green. Preserve everything else."
           },
           {
             "name": "input_image_0",
@@ -588,7 +588,7 @@
     {
       "id": "local",
       "arm": "C",
-      "time": "2026-12-01T20:29:43.059Z",
+      "time": "2026-12-01T20:46:03.055Z",
       "roi": [
         104,
         67,
@@ -612,7 +612,7 @@
         "parts": [
           {
             "name": "prompt",
-            "value": "???券?image 0 = 瑽???image 1 = 瑽???靽格撟漲嚗銝准??誘隤踵嚗??雁?????湧?瑽?????Change only the lower-right cyan label on the blue panel to green. Preserve everything else."
+            "value": "參考圖用途：image 0 = 構圖參考；image 1 = 風格參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Change only the lower-right cyan label on the blue panel to green. Preserve everything else."
           },
           {
             "name": "input_image_0",

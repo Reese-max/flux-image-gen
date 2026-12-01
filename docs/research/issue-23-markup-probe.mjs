@@ -3,14 +3,16 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { deflateSync, crc32 } from 'node:zlib';
 import worker from '../../cloudflare/src/index.js';
 
+const repo = fileURLToPath(new URL('../../', import.meta.url));
 const box = { Blob, FormData };
-runInNewContext(readFileSync('app/static/image-edit.js', 'utf8'), box);
+runInNewContext(readFileSync(resolve(repo, 'app/static/image-edit.js'), 'utf8'), box);
 const { buildEditFormData, composeEditPrompt } = box.ImageEdit;
-const out = resolve(process.argv[2] || 'output/research-23');
+const out = resolve(process.argv[2] || resolve(repo, 'output/research-23'));
 mkdirSync(out, { recursive: true });
 const w = 192, h = 144;
 const hash = data => createHash('sha256').update(data).digest('hex');
@@ -49,11 +51,13 @@ try {
     const markup = png([...objects, [x-4,y-4,a+8,2,mark], [x-4,y+b+2,a+8,2,mark], [x-4,y-2,2,b+4,mark], [x+a+2,y-2,2,b+4,mark]]);
     writeFileSync(resolve(out,id+'.png'),original);
     writeFileSync(resolve(out,id+'-markup.png'),markup);
-    const samePrompt = composeEditPrompt(text, [{ role:'composition' }]);
+    const options = { strength:'subtle', keep:['layout','palette'] };
+    const samePrompt = composeEditPrompt(text, [{ role:'composition' }], options);
+    assert.match(samePrompt, /參考圖用途：image 0 = 構圖參考/u);
     for (const arm of ['A','B','C']) {
       const files = arm === 'A' ? [original] : [original,markup];
       // B keeps the prompt identical to A. C separately measures the wire shape with production role composition.
-      const prompt = arm === 'C' ? composeEditPrompt(text, [{ role:'composition' },{ role:'composition' }]) : samePrompt;
+      const prompt = arm === 'C' ? composeEditPrompt(text, [{ role:'composition' },{ role:'style' }], options) : samePrompt;
       const form = buildEditFormData(prompt, files.map(bytes => new Blob([bytes], { type:'image/png' })));
       const req = new Request('http://localhost/edit', { method:'POST', body:form });
       const mime = req.headers.get('content-type').split(';')[0];
@@ -66,6 +70,7 @@ try {
         return { image:original.toString('base64') };
       } } });
       assert.equal(response.status,200);
+      assert.equal(capture.model, '@cf/black-forest-labs/flux-2-klein-4b');
       assert.equal(capture.parts[0].value,prompt);
       assert.deepEqual(capture.parts.slice(1).map(p => [p.name,p.sha256]),files.map((f,i) => ['input_image_'+i,hash(f)]));
       const json = await response.json();
@@ -74,7 +79,9 @@ try {
     }
   }
 } finally { globalThis.fetch = disconnected; console.log = log; }
-console.log(JSON.stringify({ startedAt:epoch, repoSha:process.env.RESEARCH_SHA || execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(), node:process.version, providerCalls:0, mockBindingCalls:runs.length, mockUsageEvents:mockUsageEvents.map(([line])=>JSON.parse(line)), runs },null,2));
+const receipt = JSON.stringify({ startedAt:epoch, repoSha:process.env.RESEARCH_SHA || execFileSync('git',['rev-parse','origin/main'],{cwd:repo,encoding:'utf8'}).trim(), node:process.version, providerCalls:0, mockBindingCalls:runs.length, mockUsageEvents:mockUsageEvents.map(([line])=>JSON.parse(line)), runs },null,2)+'\n';
+writeFileSync(resolve(out, 'result.json'), receipt, 'utf8');
+process.stdout.write(receipt);
 
 
 

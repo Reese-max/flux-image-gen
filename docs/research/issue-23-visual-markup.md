@@ -1,19 +1,19 @@
 # #23 一次性標記與 FLUX.2 局部改圖
 
-**建議 `NEEDS_OWNER_DECISION`。產品判斷 NARROW，維持精確文字提示，僅在 owner 核准後做有上限的同模型對照。** 目前證據只支持傳輸相容。若現行提示已足夠、或標記被畫進成品，就結束這個方向。
+**建議 `NEEDS_OWNER_DECISION`。目前判斷 DEFER，維持精確文字提示；僅在 owner 核准後做有上限的同模型對照。** 目前證據只支持傳輸相容。若現行提示已足夠、或標記被畫進成品，就結束這個方向。
 
 ## 合併與 repo 現況
 
 基準 `main@11e9cb828b43ed2ef6b738e35c5cb5124f43cd36`。Issue 所列分支已由 PR #57 合併，增加提示預設、參考圖調序、強度、保留項及比較。PR #50 強化 multipart；兩者沒有實證視覺標記能降低歧義。 [PR #57](https://github.com/Reese-max/flux-image-gen/pull/57) [PR #50](https://github.com/Reese-max/flux-image-gen/pull/50)
 
-- `app/static/image-edit.js:153–196` 把依序的角色說明寫進文字 prompt，送 `prompt`＋`images`＋選擇性 Turnstile token。沒有 region、mask 等欄位。:444–461 會縮圖及重新編碼，框的可辨性須以實際送出的圖觀測。
+- `app/static/image-edit.js:153–198` 把依序的角色說明寫進文字 prompt，送 `prompt`＋`images`＋選擇性 Turnstile token。沒有 region、mask 等欄位。:444–468 會縮圖及重新編碼，框的可辨性須以實際送出的圖觀測。
 - `cloudflare/src/index.js:495–607` 依序檢查限流、body、moderation、Turnstile 與圖數才呼叫 provider。:608–617 記 provider/model、耗時及圖數。`cloudflare/src/image.js:823–874` 驗 1–4 張、單檔上限、可讀尺寸嚴格小於 512×512，再送 `prompt` 與 `input_image_0..3`。四張已滿時應明確提示，人工同意才可換圖。
-- `app/static/image-edit.js:241–260,1013–1034` 對參考圖做原稿／送出雜湊，成功後交給歷史事件。若將來接受試驗成品，允許的 prompt、標記雜湊與不公開素材 bytes 需逐欄驗證。`docs/release-acceptance-checklist.md:92` 約束未完成的局部編輯入口。
+- `app/static/image-edit.js:241–257,1011–1028` 對參考圖做原稿／送出雜湊，成功後交給歷史事件。若將來接受試驗成品，允許的 prompt、標記雜湊與不公開素材 bytes 需逐欄驗證。`docs/release-acceptance-checklist.md:92` 約束未完成的局部編輯入口。
 
 ## 外部來源（2026-12-02 查閱）
 
 - ChatGPT Images 2.5（2026-09-08）仍列局部評論、精準與跨輪編輯及 Sketch 參考。Adobe 台灣文件現標題為「使用『標記』編輯影像」，說明文字與自由繪圖／選取標記。Google Pics（2026-09-01）顯示相鄰的物件隔離與圖中文字編輯。這些各自的產品機制未證明本 repo 模型表現。 [OpenAI](https://openai.com/index/introducing-chatgpt-images-2-5/) [Adobe Markup](https://helpx.adobe.com/tw/firefly/web/work-with-images/edit-images/use-ai-markup.html) [Google Pics](https://blog.google/products-and-platforms/products/workspace/google-pics/)
-- Cloudflare 4B 模型與 2026-01-15 公告確認多參考圖和按索引描述參考。適合用固定公告代替滾動 changelog。舊 Stable Diffusion v1.5 Beta 有 `mask`，是獨立模型路徑。4B 文件未提供硬遮罩或框外像素保持合約。 [4B 文件](https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/) [Workers AI changelog](https://developers.cloudflare.com/changelog/product/workers-ai/) [4B 公告](https://developers.cloudflare.com/changelog/post/2026-01-15-flux-2-klein-4b-workers-ai/) [Inpainting](https://developers.cloudflare.com/workers-ai/models/stable-diffusion-v1-5-inpainting/)
+- Cloudflare 4B 模型與 2026-01-15 公告確認多參考圖和按索引描述參考。適合用固定公告代替滾動 changelog。舊 Stable Diffusion v1.5 Beta 曾有 `mask`。Cloudflare 公告 2026-11-20 起停止回應，文件列 HTTP 410／5028；仍保留的 schema 只證明歷史能力。4B 文件未提供硬遮罩或框外像素保持合約。 [4B 文件](https://developers.cloudflare.com/workers-ai/models/flux-2-klein-4b/) [Workers AI changelog](https://developers.cloudflare.com/changelog/product/workers-ai/) [4B 公告](https://developers.cloudflare.com/changelog/post/2026-01-15-flux-2-klein-4b-workers-ai/) [Inpainting](https://developers.cloudflare.com/workers-ai/models/stable-diffusion-v1-5-inpainting/) [退役公告](https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/)
 
 ## 離線重播
 
@@ -21,7 +21,7 @@
 node docs/research/issue-23-markup-probe.mjs
 ```
 
-生成 3 組 192×144 圖到 `output/research-23/`。每組 A 為原圖＋文字，B 加一張有深洋紅框的同圖，prompt 和 A 逐字相同。C 用相同兩圖與產品正常的角色組合，展示第二張圖所附的額外提示。使用既有前端 helper、Worker handler 和離線 `AI.run`，逐筆斷言 HTTP 200、內外 multipart 欄位及順序、模型及 bytes；development 測試環境不送真 Turnstile。Mock 原樣回傳 fixture，target、non-target、重試、成效、延遲與成本均未測。 [腳本](issue-23-markup-probe.mjs) [原始輸出](issue-23-markup-result.json)
+需要 Node 22.2 以上。腳本生成 3 組 192×144 圖及 UTF-8 原始 JSON 到 `output/research-23/`。每組 A 為原圖＋精確文字，設為微調並保留構圖及色盤；B 加一張有洋紅框的同圖，prompt 和 A 逐字一致。C 對第二張圖採 general 模式預設的「風格」角色，觀察角色說明如何改變 prompt。各組直接送合成小圖，瀏覽器的高解析縮圖與框線可辨性待測。使用既有前端 helper、Worker handler 和離線 `AI.run`，逐筆斷言 HTTP 200、內外 multipart 欄位及順序、模型及 bytes；development 測試環境不送真 Turnstile。Mock 原樣回傳 fixture。JSON 的 mock usage 是本機合成事件和估算值。真實 target、non-target、重試、成效、延遲與成本均未測。 [腳本](issue-23-markup-probe.mjs) [原始輸出](issue-23-markup-result.json) [合成圖](issue-23-fixtures/)
 
 | Fixture | 要評分的目標 | 要評分的非目標 |
 |---|---|---|
