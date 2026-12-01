@@ -1325,15 +1325,16 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
 }
 .history-filters {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(120px, 0.45fr) minmax(120px, 0.45fr) minmax(130px, 0.42fr) minmax(130px, 0.42fr) auto;
-  gap: 10px;
+  grid-template-columns: minmax(144px, 1fr) repeat(2, minmax(96px, .5fr)) repeat(2, minmax(156px, .65fr)) repeat(2, max-content);
+  gap: var(--space-2);
   align-items: center;
-  margin: 0 0 14px;
+  margin: 0 0 var(--space-4);
 }
+.history-filters .text-input { min-width: 0; }
 .history-date-filter {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 7px;
+  gap: var(--space-2);
   align-items: center;
   color: var(--muted);
   font-size: 14px;
@@ -1346,6 +1347,18 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
+}
+@media (max-width: 1060px) {
+  .history-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #historySearch { grid-column: span 2; }
+  .history-date-filter { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .history-filters .tutorial-check { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .history-filters { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 360px) {
+  .history-date-filter { grid-column: 1 / -1; }
 }
 .history-batch-bar {
   display: flex;
@@ -2048,9 +2061,6 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   .example-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .modal-actions { align-items: stretch; flex-direction: column-reverse; }
   .modal-actions-main { width: 100%; }
-  .history-filters { grid-template-columns: 1fr; }
-  .history-date-filter { grid-template-columns: 1fr; }
-  .history-filters .tutorial-check { justify-content: flex-start; }
   .cloud-library-head { flex-direction: column; }
   .cloud-record-list { grid-template-columns: 1fr; }
   .history-batch-bar { align-items: stretch; flex-direction: column; }
@@ -2131,9 +2141,6 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
     justify-content: space-between;
     transform: none;
     border-radius: 20px;
-  }
-  .history-filters {
-    grid-template-columns: 1fr;
   }
   .history-detail-grid {
     grid-template-columns: 1fr;
