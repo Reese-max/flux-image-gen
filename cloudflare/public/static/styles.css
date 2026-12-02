@@ -665,6 +665,7 @@ textarea[aria-invalid="true"], input[aria-invalid="true"], select[aria-invalid="
   margin-bottom: 16px;
 }
 .turnstile-gate[hidden] { display: none; }
+.tabs:has(#tab-history[aria-selected="true"]) + .turnstile-gate { display: none; }
 /* iframe 是行內元素，行高會在下方多出約 7px；先留好 widget 的位置，載入後下方內容不會跳動 */
 .turnstile-gate .cf-turnstile {
   min-width: 300px;
