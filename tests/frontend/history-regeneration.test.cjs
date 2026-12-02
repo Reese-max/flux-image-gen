@@ -22,7 +22,7 @@ function loadFrontend(staticDir, record) {
   }
   const elements = Object.fromEntries([
     'plainPrompt', 'prompt', 'model', 'size', 'seed', 'customWidth', 'customHeight',
-    'devSteps', 'devCfgScale', 'stage', 'go', 'dl', 'status', 'historyDetailModal'
+    'devSteps', 'devCfgScale', 'batchCount', 'stage', 'go', 'dl', 'status', 'historyDetailModal'
   ].map(id => [id, element()]));
   const document = {
     getElementById: id => elements[id] || null,
@@ -76,6 +76,7 @@ for (const staticPath of ['app/static', 'cloudflare/public/static']) {
       size: 'custom', width: 1344, height: 768, seed: 424242, steps: 45, cfgScale: 4
     };
     const { sandbox, elements, requests } = loadFrontend(path.resolve(__dirname, '../..', staticPath), record);
+    elements.batchCount.value = '4';
     sandbox.ImageGenApp.setGenerationSettings({
       prompt: '另一張人物肖像', providerPrompt: 'an unrelated anime portrait',
       model: 'schnell', size: 'square', seed: 777
@@ -87,6 +88,7 @@ for (const staticPath of ['app/static', 'cloudflare/public/static']) {
     await new Promise(setImmediate);
 
     assert.equal(requests.length, 1);
+    assert.equal(elements.batchCount.value, '4', 'history replay should leave the composer selection intact');
     assert.equal(requests[0].userPrompt, record.userPrompt);
     assert.equal(requests[0].prompt, record.providerPrompt);
     for (const key of ['model', 'size', 'width', 'height', 'steps', 'cfgScale']) {
