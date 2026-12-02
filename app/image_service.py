@@ -723,13 +723,15 @@ def _resolve_provider_and_request(
     - NVIDIA available -> use it (matches the Cloudflare Worker deploy: the
       Workers AI models apply a stricter content filter, so Workers AI is only
       the fallback when no NVIDIA key is configured).
-    - Otherwise Workers AI if configured, else Demo renders it locally.
+    - In auto mode, use configured Workers AI before falling back to Demo.
+    - Explicit Demo mode renders locally even with Workers AI configured.
     """
     provider = choose_provider(settings)
     if (
         request.model == "schnell"
+        and settings.image_provider.strip().lower() == "auto"
         and _workers_ai_configured(settings)
-        and not isinstance(provider, (NvidiaProvider, MiniMaxProvider))
+        and isinstance(provider, DemoProvider)
     ):
         return WorkersAiProvider(settings), request
     return provider, request
