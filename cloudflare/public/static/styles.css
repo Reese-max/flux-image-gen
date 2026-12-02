@@ -1335,6 +1335,8 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   margin: 0 0 var(--space-4);
 }
 .history-filters .text-input { min-width: 0; }
+#historySearch:not(:focus) { border-color: var(--muted); }
+#historySearch::placeholder { color: var(--muted); }
 .history-date-filter {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
