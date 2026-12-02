@@ -1588,6 +1588,10 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   padding: 8px 10px;
   font-size: 14px;
 }
+.history-card .history-actions .btn:first-child { flex: 2 1 auto; }
+.history-card .history-actions .btn:last-child { flex: 1 1 auto; background: transparent; border-color: transparent; }
+.history-card .history-actions .btn:last-child:hover, .history-card .history-actions .btn:last-child:focus-visible { border-color: var(--line-2); }
+
 .history-empty {
   grid-column: 1 / -1;
   padding: 18px;
