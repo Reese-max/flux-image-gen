@@ -1358,7 +1358,7 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   .history-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #historySearch { grid-column: span 2; }
   .history-date-filter { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
-  .history-filters .tutorial-check { justify-content: flex-start; }
+  .history-filters .tutorial-check { justify-content: flex-start; align-self: end; }
 }
 @media (max-width: 760px) {
   .history-filters { grid-template-columns: 1fr 1fr; }
