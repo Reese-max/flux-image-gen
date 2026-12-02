@@ -2894,3 +2894,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 @media (max-width: 620px) { .history-card .history-actions .btn { min-height: 44px; } }
 
 @media (min-width: 981px) { .history-wall:has(> .history-filters[hidden]) > .history-grid { grid-column: 1 / -1; } }
+
+.history-empty { text-wrap: pretty; }
