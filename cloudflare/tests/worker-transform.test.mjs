@@ -103,6 +103,8 @@ test('NVIDIA data URLs accept large valid base64 and reject unreadable data', as
     assert.equal((await generateOneImage(env, args)).image, large);
     image = tiny.replace('KGgo', 'K\u00a0Ggo');
     assert.equal((await generateOneImage(env, args)).image, tiny);
+    image = tiny.slice(0, -1);
+    assert.equal((await generateOneImage(env, args)).image, tiny);
     image = tiny + '=';
     await assert.rejects(generateOneImage(env, args), error => error.code === 'bad_provider_response');
     image = 'data:image/png;base64,iVBORwAAAAA=';

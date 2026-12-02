@@ -260,6 +260,10 @@ class ImageServiceTests(unittest.IsolatedAsyncioTestCase):
             await resolve_provider_output("data:image/jpeg;base64,/9j/\u00a0AAAA", endpoint, 15),
             "data:image/jpeg;base64,/9j/AAAA",
         )
+        self.assertEqual(
+            await resolve_provider_output("data:image/png;base64,iVBORw0KGgo", endpoint, 15),
+            "data:image/png;base64,iVBORw0KGgo=",
+        )
         with self.assertRaises(ProviderError) as ctx:
             await resolve_provider_output("data:image/jpeg;base64,/9j/AAAA====", endpoint, 15)
         self.assertEqual(ctx.exception.code, "bad_provider_response")

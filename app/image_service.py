@@ -1068,7 +1068,11 @@ async def resolve_provider_output(image: str, provider_endpoint: str, timeout_se
         encoded = re.sub(r"\s+", "", match.group(2))
         if len(encoded) > 4 * ((MAX_PROVIDER_OUTPUT_BYTES + 2) // 3):
             raise ProviderError("Provider 圖片超出 24 MiB 限制", status_code=502, code="bad_provider_response")
+        remainder = len(encoded) % 4
         try:
+            if remainder == 1 or (remainder and encoded.endswith("=")):
+                raise ValueError("invalid base64 padding")
+            encoded += "=" * ((4 - remainder) % 4)
             raw = base64.b64decode(encoded, validate=True)
         except ValueError:
             raise ProviderError("Provider 圖片資料格式不正確", status_code=502, code="bad_provider_response") from None

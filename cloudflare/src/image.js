@@ -250,7 +250,8 @@ async function resolveProviderOutput(image, providerEndpoint) {
         || sniffImageMime(decodeBase64ToBytes(encoded.slice(0, 16))) !== mime) {
       throw new HttpError("Provider 圖片資料格式不正確或超出限制", 502, "bad_provider_response");
     }
-    return `data:${mime};base64,${encoded}`;
+    const padding = "=".repeat((4 - remainder) % 4);
+    return `data:${mime};base64,${encoded}${padding}`;
   }
 
   let url;
