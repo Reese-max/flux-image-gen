@@ -2844,3 +2844,6 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 @media (max-width: 760px) {
   .history-prompt { -webkit-line-clamp: 4; line-clamp: 4; }
 }
+.history-card { display: flex; flex-direction: column; }
+.history-body { display: flex; flex: 1; flex-direction: column; }
+.history-body .history-actions { margin-top: auto; }
