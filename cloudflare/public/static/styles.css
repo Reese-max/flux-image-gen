@@ -2910,3 +2910,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 }
 
 @media (max-width: 560px) { .topbar .pill { font-family: var(--font); } }
+
+@media (max-width: 360px) { .topbar .pill { font-size: 13px; } }
