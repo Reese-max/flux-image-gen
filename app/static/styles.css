@@ -2847,3 +2847,6 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 .history-card { display: flex; flex-direction: column; }
 .history-body { display: flex; flex: 1; flex-direction: column; }
 .history-body .history-actions { margin-top: auto; }
+@media (max-width: 560px) {
+  .history-wall > .history-head { align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+}
