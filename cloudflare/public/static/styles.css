@@ -2901,3 +2901,10 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
   .history-wall:has(> #historyFilters[hidden]) > .history-head { margin-bottom: 8px; }
   .history-wall:has(> #historyFilters[hidden]) > .history-head > .history-actions { display: none; }
 }
+
+@media (max-width: 560px) {
+  .topbar { justify-content: space-between; gap: 4px 8px; }
+  .topbar-actions { display: contents; }
+  .topbar-help { order: 1; }
+  .topbar .pill { order: 2; flex: 1 0 100%; }
+}
