@@ -7,7 +7,6 @@ import re
 import time
 from dataclasses import dataclass, field, replace
 from typing import Any
-from urllib.parse import urlsplit
 
 import httpx
 
@@ -784,7 +783,7 @@ async def _run_fallback_chain(
         try:
             return await MiniMaxProvider(settings).generate(request)
         except ProviderError as mm_error:
-            if (mm_error.status_code or 0) < 500:
+            if mm_error.code == "bad_provider_response" or (mm_error.status_code or 0) < 500:
                 raise
     if _workers_ai_configured(settings):
         try:
@@ -805,11 +804,11 @@ async def _run_fallback_chain(
 async def _generate_one_with_fallback(
     provider: Any, request: GenerationRequest, settings: Settings
 ) -> GenerationResult:
-    """Run a single generation, falling back NVIDIA -> Workers AI -> Pollinations
-    on provider-infrastructure failures (timeout / network / 5xx). Content
-    filtering (422) and rate limits (429) propagate unchanged: retrying downstream
-    would just fail again (Workers AI's filter is stricter) or bypass moderation
-    (Pollinations has none), so those never fall through.
+    """Run a single generation with fallback on provider infrastructure failures.
+
+    Content filtering (422), rate limits (429) and unreadable provider outputs
+    propagate unchanged. The fallback chain can include MiniMax, Workers AI and
+    Pollinations.
 
     A circuit breaker skips NVIDIA outright during a cooldown after an infra
     failure, so requests don't each eat the ~60s dark-provider timeout — but only
@@ -1073,28 +1072,28 @@ async def resolve_provider_output(image: str, provider_endpoint: str, timeout_se
             raw = base64.b64decode(encoded, validate=True)
         except ValueError:
             raise ProviderError("Provider 圖片資料格式不正確", status_code=502, code="bad_provider_response") from None
-        if len(raw) > MAX_PROVIDER_OUTPUT_BYTES or _sniff_image_mime(raw) != match.group(1).lower():
+        mime = match.group(1).lower()
+        if (len(raw) > MAX_PROVIDER_OUTPUT_BYTES
+                or len(encoded) != 4 * ((len(raw) + 2) // 3)
+                or _sniff_image_mime(raw) != mime):
             raise ProviderError("Provider 圖片資料格式不正確", status_code=502, code="bad_provider_response")
-        return image
+        return f"data:{mime};base64,{encoded}"
 
     try:
-        source = urlsplit(provider_endpoint)
-        target = urlsplit(image)
-        source_origin = (source.scheme.lower(), source.hostname.lower() if source.hostname else None, source.port or 443)
-        target_origin = (target.scheme.lower(), target.hostname.lower() if target.hostname else None, target.port or 443)
-        if (source.scheme.lower() != "https" or target.scheme.lower() != "https"
-                or source.username or source.password or target.username or target.password
-                or not source_origin[1] or source_origin != target_origin):
+        source = httpx.URL(provider_endpoint)
+        target = httpx.URL(image)
+        if (source.scheme != "https" or target.scheme != "https"
+                or source.userinfo or target.userinfo
+                or not source.raw_host or (source.raw_host, source.port) != (target.raw_host, target.port)):
             raise ValueError("provider output origin is not allowed")
-        output_url = target.geturl()
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, httpx.InvalidURL):
         raise ProviderError("Provider 回傳的圖片網址不受支援", status_code=502, code="bad_provider_response") from None
 
     timeout = max(0.1, min(float(timeout_seconds or PROVIDER_OUTPUT_TIMEOUT_SECONDS), PROVIDER_OUTPUT_TIMEOUT_SECONDS))
     try:
-        async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
+        async with asyncio.timeout(timeout), httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
             async with client.stream(
-                "GET", output_url,
+                "GET", target,
                 headers={"Accept": ", ".join(sorted(PROVIDER_OUTPUT_MIME_TYPES)), "Accept-Encoding": "identity"},
                 follow_redirects=False,
             ) as response:
@@ -1113,7 +1112,7 @@ async def resolve_provider_output(image: str, provider_endpoint: str, timeout_se
                     chunks.append(chunk)
     except (httpx.HTTPError, TimeoutError, OSError):
         raise ProviderError("Provider 圖片資料無法讀取", status_code=502, code="bad_provider_response") from None
-    except ValueError as exc:
+    except ValueError:
         raise ProviderError("Provider 圖片資料無效或超出限制", status_code=502, code="bad_provider_response") from None
 
     raw = b"".join(chunks)

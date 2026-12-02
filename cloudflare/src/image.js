@@ -216,14 +216,7 @@ export function inspectGeneratedImage(image, expectedWidth, expectedHeight) {
 function extractImage(data, providerLabel = "NVIDIA") {
   const candidate = findImageCandidate(data);
   if (!candidate) throw new HttpError(`${providerLabel} 回應中找不到圖片資料`, 502, "bad_provider_response");
-  if (candidate.startsWith("http://") || candidate.startsWith("https://")) {
-    return candidate;
-  }
-  if (candidate.startsWith("data:image/")) {
-    const match = candidate.match(/^data:image\/[a-zA-Z0-9.+-]+;base64,(.+)$/s);
-    if (!match || !detectImageMimeStrict(match[1])) {
-      throw new HttpError(`${providerLabel} 回應的圖片資料不是有效的圖片`, 502, "bad_provider_response");
-    }
+  if (candidate.startsWith("data:image/") || candidate.startsWith("http://") || candidate.startsWith("https://")) {
     return candidate;
   }
   const mime = detectImageMimeStrict(candidate);
@@ -249,12 +242,15 @@ async function resolveProviderOutput(image, providerEndpoint) {
     const match = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/i.exec(image);
     if (!match) throw new HttpError("Provider 圖片格式不受支援", 502, "bad_provider_response");
     const encoded = match[2].replace(/\s+/g, "");
-    const validBase64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2,3}={0,2})?$/.test(encoded);
-    if (!validBase64 || encoded.length > 4 * Math.ceil(MAX_PROVIDER_OUTPUT_BYTES / 3)
-        || detectImageMimeStrict(encoded) !== match[1].toLowerCase()) {
+    const mime = match[1].toLowerCase();
+    const remainder = encoded.length % 4;
+    if (encoded.length > 4 * Math.ceil(MAX_PROVIDER_OUTPUT_BYTES / 3)
+        || remainder === 1 || (encoded.endsWith("=") && remainder !== 0)
+        || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)
+        || sniffImageMime(decodeBase64ToBytes(encoded.slice(0, 16))) !== mime) {
       throw new HttpError("Provider 圖片資料格式不正確或超出限制", 502, "bad_provider_response");
     }
-    return image;
+    return `data:${mime};base64,${encoded}`;
   }
 
   let url;
@@ -285,7 +281,7 @@ async function resolveProviderOutput(image, providerEndpoint) {
   const contentType = (response.headers.get("content-type") || "").split(";", 1)[0].trim().toLowerCase();
   const allowedTypes = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
   const contentLength = response.headers.get("content-length");
-  if (!response.ok || !allowedTypes.has(contentType)
+  if (response.status !== 200 || !allowedTypes.has(contentType)
       || (contentLength !== null && (!/^\d+$/.test(contentLength) || Number(contentLength) > MAX_PROVIDER_OUTPUT_BYTES))) {
     try { if (response.body) await response.body.cancel(); } catch { /* response was rejected before reading */ }
     throw new HttpError("Provider 圖片資料無效或超出限制", 502, "bad_provider_response");

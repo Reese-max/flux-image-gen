@@ -75,6 +75,38 @@ test('NVIDIA URL outputs never fetch off-origin URLs and reject oversized or non
     calls = 0;
     await assert.rejects(generateOneImage(env, args), error => error.code === 'bad_provider_response');
     assert.equal(calls, 2);
+
+    outputResponse = new Response(Buffer.from('89504e470d0a1a0a', 'hex'), {
+      status: 206, headers: { 'content-type': 'image/png', 'content-range': 'bytes 0-7/128' },
+    });
+    calls = 0;
+    await assert.rejects(generateOneImage(env, args), error => error.code === 'bad_provider_response');
+    assert.equal(calls, 2, 'partial responses must not be hashed as the complete output');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('NVIDIA data URLs accept large valid base64 and reject unreadable data', async () => {
+  const originalFetch = globalThis.fetch;
+  const raw = Buffer.alloc(12 * 1024 * 1024);
+  Buffer.from('89504e470d0a1a0a', 'hex').copy(raw);
+  const large = 'data:image/png;base64,' + raw.toString('base64');
+  const tiny = 'data:image/png;base64,iVBORw0KGgo=';
+  let image = large;
+  globalThis.fetch = async () => new Response(JSON.stringify({ image }), {
+    headers: { 'content-type': 'application/json' },
+  });
+  const env = { NVIDIA_API_KEY: 'fixture-secret', NVIDIA_BASE_URL: 'https://nvidia.fixture.test/v1/genai' };
+  const args = { prompt: 'fixture', model: 'schnell', size: 'square', seed: 7 };
+  try {
+    assert.equal((await generateOneImage(env, args)).image, large);
+    image = tiny.replace('KGgo', 'K\u00a0Ggo');
+    assert.equal((await generateOneImage(env, args)).image, tiny);
+    image = tiny + '=';
+    await assert.rejects(generateOneImage(env, args), error => error.code === 'bad_provider_response');
+    image = 'data:image/png;base64,iVBORwAAAAA=';
+    await assert.rejects(generateOneImage(env, args), error => error.code === 'bad_provider_response');
   } finally {
     globalThis.fetch = originalFetch;
   }

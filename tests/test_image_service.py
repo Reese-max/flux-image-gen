@@ -212,6 +212,58 @@ class ImageServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ctx.exception.code, "bad_provider_response")
         self.assertEqual(methods, ["POST", "GET"], "redirects must not be followed")
 
+    async def test_provider_output_timeout_covers_the_entire_stream(self):
+        import asyncio
+        from unittest.mock import patch
+
+        import httpx
+
+        from app.image_service import ProviderError, resolve_provider_output
+
+        class SlowImage(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                yield b"\x89PNG\r\n\x1a\n"
+                await asyncio.sleep(0.2)
+                yield b"remaining image bytes"
+
+        async def handle(request):
+            return httpx.Response(200, headers={"content-type": "image/png"}, stream=SlowImage())
+
+        real_client = httpx.AsyncClient
+        transport = httpx.MockTransport(handle)
+        with patch("app.image_service.httpx.AsyncClient", side_effect=lambda **kwargs: real_client(transport=transport, **kwargs)):
+            with self.assertRaises(ProviderError) as ctx:
+                await resolve_provider_output(
+                    "https://nvidia.fixture.test/image.png", "https://nvidia.fixture.test/v1/genai", 0.1
+                )
+        self.assertEqual(ctx.exception.code, "bad_provider_response")
+
+    async def test_provider_output_requires_the_configured_port(self):
+        from unittest.mock import patch
+
+        from app.image_service import ProviderError, resolve_provider_output
+
+        with patch("app.image_service.httpx.AsyncClient", side_effect=AssertionError("unexpected output fetch")) as client:
+            with self.assertRaises(ProviderError) as ctx:
+                await resolve_provider_output(
+                    "https://nvidia.fixture.test:0/image.png", "https://nvidia.fixture.test/v1/genai", 15
+                )
+        self.assertEqual(ctx.exception.code, "bad_provider_response")
+        client.assert_not_called()
+
+    async def test_provider_data_url_normalizes_whitespace_and_rejects_extra_padding(self):
+        from app.image_service import ProviderError, resolve_provider_output
+
+        endpoint = "https://nvidia.fixture.test"
+        # Six JPEG bytes require no base64 padding.
+        self.assertEqual(
+            await resolve_provider_output("data:image/jpeg;base64,/9j/\u00a0AAAA", endpoint, 15),
+            "data:image/jpeg;base64,/9j/AAAA",
+        )
+        with self.assertRaises(ProviderError) as ctx:
+            await resolve_provider_output("data:image/jpeg;base64,/9j/AAAA====", endpoint, 15)
+        self.assertEqual(ctx.exception.code, "bad_provider_response")
+
     async def test_nvidia_provider_schnell_payload_has_exact_public_keys(self):
         import base64
         from unittest.mock import patch
