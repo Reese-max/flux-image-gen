@@ -1323,6 +1323,9 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
   margin-bottom: 14px;
 }
+@media (max-width: 560px) {
+  .history-wall > .history-head { flex-direction: column; gap: 12px; }
+}
 .history-filters {
   display: grid;
   grid-template-columns: minmax(144px, 1fr) repeat(2, minmax(96px, .5fr)) repeat(2, minmax(156px, .65fr)) repeat(2, max-content);
