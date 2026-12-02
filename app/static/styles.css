@@ -2812,3 +2812,8 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 .app-toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
 .app-toast.is-warn { background: var(--sun-soft); color: var(--sun-ink); border-color: var(--sun-line); }
 .app-toast.is-done { background: var(--sage-soft); color: var(--sage-ink); border-color: var(--sage-line); }
+
+@media (min-width: 380px) and (max-width: 560px) {
+  .history-batch-bar { display: flex; align-items: stretch; flex-direction: column; }
+  .history-batch-actions { display: flex; }
+}
