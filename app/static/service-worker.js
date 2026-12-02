@@ -1,12 +1,12 @@
 (function(){
   // Bump this whenever the caching strategy changes. The activate handler deletes
   // any cache that does not match, forcing a clean re-cache of current assets.
-  var CACHE_NAME = 'ai-image-generator-pwa-v39.8';
+  var CACHE_NAME = 'ai-image-generator-pwa-v39.9';
   // Hash of every HTML/CSS/JS file in app/static (this file excluded), checked by
   // tests/test_static_ui.py::test_service_worker_cache_version_tracks_static_assets.
   // Change a front-end asset and the test fails until this and CACHE_NAME are both
   // updated — without the bump, returning tabs keep rendering the previous UI.
-  var ASSET_FINGERPRINT = 'a35ea588a6a7';
+  var ASSET_FINGERPRINT = '0296436deb7b';
   var STATIC_URLS = [
     '/',
     '/static/styles.css',

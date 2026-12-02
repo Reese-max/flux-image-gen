@@ -1364,7 +1364,7 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   .history-filters { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 360px) {
-  .history-date-filter { grid-column: 1 / -1; }
+  .history-date-filter { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); }
 }
 .history-batch-bar {
   display: flex;
