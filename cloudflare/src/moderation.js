@@ -33,7 +33,9 @@ export function detectHighRiskPromptCategory(prompt) {
   if (hasAny(text, sexual)) return "sexual";
   if (hasAny(text, gore)) return "graphic_violence";
   // ponytail: deterministic document terms; use a classifier if paraphrase coverage is required.
-  if (hasAny(text, fakeDocs) || /\b(?:id(?:entity|entification)?[ -]+(?:cards?|documents?)|passports?|(?:national|official|government(?:[ -]+issued)?)[ -]+ids?|(?:driver(?:['’]?s)?|driving)[ -]+licen[cs]es?|residen(?:t|ce)[ -]+(?:permits?|cards?)|social[ -]+security[ -]+cards?)\b/.test(text)) return "fake_documents";
+  const documentText = normalize(text.normalize("NFKC").replace(/\p{Cf}/gu, ""))
+    .replace(/(?<=[\u3400-\u9fff])[\s.·・]+(?=[\u3400-\u9fff])/g, "");
+  if (hasAny(documentText, fakeDocs) || /\b(?:(?:i[ .-]?d|identity|identification)[ .-]+(?:cards?|documents?)|passports?|(?:national|official|government(?:[ -]+issued)?)[ -]+ids?|(?:driver(?:['’]?s)?|driving)[ -]+licen[cs]es?|residen(?:t|ce)[ -]+(?:permits?|cards?)|social[ -]+security[ -]+cards?)\b/.test(documentText)) return "fake_documents";
   if (hasAny(text, fraud)) return "fraud";
   if (hasAny(text, privacy)) return "privacy";
   if (hasAny(text, political) && hasAny(text, deceptive)) return "political_deception";

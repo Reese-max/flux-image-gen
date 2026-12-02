@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 
@@ -127,12 +128,16 @@ def _detect_high_risk_category(text: str) -> str:
     if _has_any(text, gore):
         return "graphic_violence"
     # ponytail: deterministic document terms; use a classifier if paraphrase coverage is required.
-    if _has_any(text, fake_docs) or re.search(
-        r"\b(?:id(?:entity|entification)?[ -]+(?:cards?|documents?)|passports?|"
+    document_text = _normalize("".join(
+        char for char in unicodedata.normalize("NFKC", text) if unicodedata.category(char) != "Cf"
+    ))
+    document_text = re.sub(r"(?<=[\u3400-\u9fff])[\s.·・]+(?=[\u3400-\u9fff])", "", document_text)
+    if _has_any(document_text, fake_docs) or re.search(
+        r"\b(?:(?:i[ .-]?d|identity|identification)[ .-]+(?:cards?|documents?)|passports?|"
         r"(?:national|official|government(?:[ -]+issued)?)[ -]+ids?|"
         r"(?:driver(?:['’]?s)?|driving)[ -]+licen[cs]es?|residen(?:t|ce)[ -]+(?:permits?|cards?)|"
         r"social[ -]+security[ -]+cards?)\b",
-        text,
+        document_text,
         flags=re.ASCII,
     ):
         return "fake_documents"
