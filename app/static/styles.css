@@ -2908,3 +2908,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
   .topbar-help { order: 1; }
   .topbar .pill { order: 2; flex: 1 0 100%; }
 }
+
+@media (max-width: 560px) { .topbar .pill { font-family: var(--font); } }
