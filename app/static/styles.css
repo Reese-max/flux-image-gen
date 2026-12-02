@@ -2850,3 +2850,6 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 @media (max-width: 560px) {
   .history-wall > .history-head { align-items: flex-start; gap: 8px; margin-bottom: 12px; }
 }
+@media (max-width: 760px) {
+  .history-prompt { text-wrap: balance; }
+}
