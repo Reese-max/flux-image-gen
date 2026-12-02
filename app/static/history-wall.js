@@ -976,7 +976,9 @@
     }
     nextRecords = safeStore('收藏狀態儲存失敗', function () {
       var latest = root.ImageHistoryStore.loadRecords();
-      if (!root.ImageHistoryStore.findRecordById(latest, sourceRecord.id)) { return latest; }
+      var latestRecord = root.ImageHistoryStore.findRecordById(latest, sourceRecord.id);
+      // Keep the action shown by the card if another tab already applied it.
+      if (!latestRecord || latestRecord.favorite !== sourceRecord.favorite) { return latest; }
       var favoritedRecords = root.ImageHistoryStore.toggleFavorite(latest, sourceRecord.id);
       return root.ImageHistoryStore.saveRecords(favoritedRecords);
     }, null);

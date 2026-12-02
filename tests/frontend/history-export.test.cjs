@@ -359,6 +359,19 @@ test('history writes preserve another tab’s artwork when toggling a favorite',
   ]);
 });
 
+test('history writes preserve the action shown on a stale favorite button', () => {
+  const seed = setupEnvironment().record;
+  for (const favorite of [false, true]) {
+    const env = setupEnvironment({ useRealStore: true, records: [{ ...seed, favorite }] });
+    const store = env.window.ImageHistoryStore;
+    const original = store.loadRecords()[0];
+    store.saveRecords(store.toggleFavorite([original], original.id));
+
+    env.window.ImageHistoryWall.toggleHistoryFavorite(original);
+    assert.equal(store.loadRecords()[0].favorite, !favorite);
+  }
+});
+
 test('history writes preserve another tab’s additions and deletions when adding an artwork', async () => {
   const env = setupEnvironment({ useRealStore: true });
   const store = env.window.ImageHistoryStore;
