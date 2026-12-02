@@ -48,6 +48,7 @@ FastAPI 版與 `cloudflare/` Cloudflare Workers 版同步支援以下功能：
 - 線上功能 QA：Cloudflare 版提供 `npm run qa:browser`，會實際點擊 Prompt 強化器、歷史牆、詳情面板、標籤、PWA 與手機底部生成列。
 - 線上效能 QA：Cloudflare 版提供 `npm run qa:perf`，會量 TTFB、FCP、LCP、CLS、資源數與傳輸量，輸出到 `cloudflare/output/playwright/cloudflare-perf-qa.json`。
 - 錯誤監控：前端會把 `window.error`、`unhandledrejection` 與生成 API 失敗送到同源 `POST /client-error`；Worker 會回 `x-request-id` 並記錄已截斷的白名單欄位。
+- 生成後視覺 QA：逐次勾選才執行，使用 NVIDIA VLM 與 `NVIDIA_API_KEY`；缺少金鑰時回報不可用，不切換 Gemini。可用 `NVIDIA_VISION_MODEL` 與 `VISION_QA_TIMEOUT_MS` 設定。
 - 效能最佳化：已移除 Google Fonts 外部字型；Cloudflare deploy copy 會壓縮 JavaScript，範例圖與額外靈感模組則延後到接近可視區才載入。
 - 變更清單：本輪提交包在 `docs/release-package-2026-06-25.md`，版本紀錄在 `CHANGELOG.md`。
 
@@ -107,9 +108,21 @@ IMAGE_PROVIDER=auto
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload --env-file .env
 ```
 
-> `IMAGE_PROVIDER=auto`：有 `NVIDIA_API_KEY` 時用 NVIDIA，沒有時用 Demo。  
+> `IMAGE_PROVIDER=auto`：有 `NVIDIA_API_KEY` 時用 NVIDIA，否則有 `MINIMAX_API_KEY` 時用 MiniMax，都沒有才用 Demo。  
 > `IMAGE_PROVIDER=demo`：強制 Demo。  
-> `IMAGE_PROVIDER=nvidia`：強制 NVIDIA，缺金鑰會回錯誤。
+> `IMAGE_PROVIDER=nvidia`：強制 NVIDIA，缺金鑰會回錯誤。  
+> `IMAGE_PROVIDER=minimax`：強制 MiniMax，缺金鑰會回錯誤。
+
+### MiniMax image-01 provider
+
+設定 `MINIMAX_API_KEY` 後，MiniMax `image-01` 會排在 provider chain 的 NVIDIA 之後、Workers AI 之前（NVIDIA → MiniMax → Workers AI → Pollinations）。沒有 `NVIDIA_API_KEY` 時 MiniMax 同時服務 `schnell` 與 `dev` 兩個速度層；Demo 只在沒有設定任何真實 provider 時使用。MiniMax 尺寸需求為 512–2048 且為 8 的倍數，後端會自動把請求尺寸等比映射（回傳 `width`/`height` 為實際送出的尺寸）。錯誤映射：`rate_limited`（429）與 `content_filtered`（422）原樣回傳不 fallback；認證失敗（`provider_auth_failed`）與其他基礎設施錯誤（`minimax_error`）才會往下一個 provider fallback。
+
+FastAPI 在本機 `.env` 設 `MINIMAX_API_KEY=`；Cloudflare Worker 正式環境需要手動設定 secret（本步驟需人工執行）：
+
+```powershell
+cd cloudflare
+npx wrangler secret put MINIMAX_API_KEY
+```
 
 ## API
 
@@ -123,7 +136,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8001 --reload --env-file 
 
 ### `GET /api/usage`
 
-回傳 prompt-free 成本／用量摘要；可加 `?date=YYYY-MM-DD` 查指定日期。前端「用量」分頁會呼叫此端點並顯示站長摘要。
+Worker 透過 `X-Gallery-Admin-Token` 驗證用量管理權限；`USAGE_ADMIN_TOKEN` 是選用的獨立 token，未設定時回退 `GALLERY_ADMIN_TOKEN`。回傳 prompt-free 成本／用量摘要；可加 `?date=YYYY-MM-DD` 查指定日期。前端「用量」分頁會呼叫此端點並顯示站長摘要。
 
 ```json
 {

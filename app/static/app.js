@@ -51,7 +51,8 @@ var R_EXTRAS = [
 
 var MAX_SEED = 2147483647;
 var WORKSPACE_STORAGE_KEY = 'fluxiGenerationWorkspace.v1';
-var WORKSPACE_DEFAULT_WIDTH = 390;
+var WORKSPACE_LEGACY_DEFAULT_WIDTH = 390;
+var WORKSPACE_DEFAULT_WIDTH = 460;
 var WORKSPACE_MIN_WIDTH = 320;
 var WORKSPACE_MAX_WIDTH = 560;
 var generationInFlight = false;
@@ -83,11 +84,11 @@ var PROVIDER_STATUS_COPY = {
 };
 
 var GENERATION_STATE_COPY = {
-  idle: '🎨 生成圖片',
+  idle: '生成圖片',
   compiling_prompt: '正在整理提示詞…',
   generating: '正在生成圖片…',
   saving: '正在保存作品…',
-  success: '🎨 生成圖片',
+  success: '生成圖片',
   error: '重試',
   cancelled: '已取消'
 };
@@ -556,7 +557,7 @@ function updateGenerateButtons(){
   var disabled = generationInFlight;
   var retrySeconds = retrySecondsRemaining();
   if(!generationInFlight && generationState === 'idle' && providerStatus === 'demo'){
-    text = '🎨 Demo 生成圖片';
+    text = 'Demo 生成圖片';
   }
   if(!generationInFlight && retrySeconds){
     text = retrySeconds + ' 秒後可重試';
@@ -887,13 +888,16 @@ function applyWorkspaceState(width, collapsed, shouldPersist){
 }
 function readWorkspaceState(){
   var parsed;
+  var storedWidth;
   try{
     parsed = JSON.parse(window.localStorage.getItem(WORKSPACE_STORAGE_KEY) || '{}');
   }catch(error){
     parsed = {};
   }
+  storedWidth = Number(parsed.width);
+  if(storedWidth === WORKSPACE_LEGACY_DEFAULT_WIDTH){ storedWidth = WORKSPACE_DEFAULT_WIDTH; }
   return {
-    width: clampWorkspaceWidth(parsed.width),
+    width: clampWorkspaceWidth(storedWidth),
     collapsed: !!parsed.collapsed
   };
 }
@@ -1176,12 +1180,12 @@ function applyPromptEnhancement(){
 function progressCopy(model, seconds){
   var preset = currentQualityPreset();
   if(preset === 'draft' || model === 'schnell'){
-    return '⚡ 快速模型產圖中… 已用 ' + seconds + ' 秒';
+    return '快速模型產圖中… 已用 ' + seconds + ' 秒';
   }
   if(model === 'dev'){
-    return '🎨 高品質模型產圖中… 已用 ' + seconds + ' 秒，通常會久一點';
+    return '高品質模型產圖中… 已用 ' + seconds + ' 秒，通常會久一點';
   }
-  return '⚡ 快速模型產圖中… 已用 ' + seconds + ' 秒';
+  return '快速模型產圖中… 已用 ' + seconds + ' 秒';
 }
 function fallbackCopyText(value){
   return new Promise(function(resolve, reject){
@@ -1451,10 +1455,10 @@ function renderBatchResults(stage, images, base){
   mainLock = document.createElement('button');
   mainLock.type = 'button';
   mainLock.className = 'btn mini secondary';
-  mainLock.textContent = '🔒 鎖定';
+  mainLock.textContent = '鎖定';
   mainDownload = document.createElement('a');
   mainDownload.className = 'btn mini secondary';
-  mainDownload.textContent = '⬇ 下載';
+  mainDownload.textContent = '下載';
   mainActions.appendChild(mainSeed);
   mainActions.appendChild(mainLock);
   mainActions.appendChild(mainDownload);
@@ -1864,8 +1868,10 @@ function generate(options){
 function setPromptForReview(prompt, label){
   var field = el('prompt');
   var advanced = el('advancedSettings');
+  var promptSettings = el('advancedPromptSettings');
   if(field){ field.value = prompt || ''; }
   if(advanced){ advanced.open = true; }
+  if(promptSettings){ promptSettings.open = true; }
   setGenerationState('idle');
   setStatus('已套用' + (label || '提示詞') + '；確認後再按「生成圖片」，不會自動消耗額度。', 'done');
   scrollToComposerAndFocus();
@@ -2063,6 +2069,7 @@ function applyTemplateFromUrl(){
   setSelectIfOptionExists('promptStyle', params.get('style'));
   setSelectIfOptionExists('useCase', params.get('useCase'));
   if(el('advancedSettings')){ el('advancedSettings').open = true; }
+  if(promptValue && el('advancedPromptSettings')){ el('advancedPromptSettings').open = true; }
   updateMobileGenerateSummary();
   setGenerationState('idle');
   if(promptValue || plainPromptValue){
