@@ -192,6 +192,10 @@ export const MAX_EDIT_IMAGE_BYTES = 12 * 1024 * 1024;
 // 餘裕（50 MiB），避免在解析 formData 前把整個 body 讀進記憶體。
 export const MAX_EDIT_BODY_BYTES = MAX_EDIT_IMAGES * MAX_EDIT_IMAGE_BYTES + 2 * 1024 * 1024;
 export const MAX_BATCH_COUNT = 4;
+// Keep multi-image requests within the upstream provider's single in-flight
+// capacity. Each task still settles independently so the API can return partial
+// successes with the original batch indexes when one provider call fails.
+export const MAX_BATCH_CONCURRENCY = 1;
 
 // --- Cloud gallery (R2) ---
 export const GALLERY_PREFIX = "gallery/";
