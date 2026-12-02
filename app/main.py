@@ -236,7 +236,8 @@ def api_health() -> dict[str, object]:
     return {
         "status": "ok",
         "provider": (
-            "nvidia" if has_nvidia_key
+            "demo" if configured_provider == "demo"
+            else "nvidia" if has_nvidia_key
             else "minimax" if has_minimax_key
             else "workers-ai" if has_workers_ai_key
             else "demo"
