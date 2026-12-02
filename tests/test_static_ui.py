@@ -1,6 +1,10 @@
 import hashlib
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 
 STATIC_DIR = Path(__file__).resolve().parents[1] / "app" / "static"
@@ -599,7 +603,7 @@ def test_service_worker_static_cache_is_safe():
     assert "'/generate'" not in service_worker_js
     assert '"/generate"' not in service_worker_js
     assert "caches.delete" in service_worker_js
-    assert "ai-image-generator-pwa-v39" in service_worker_js
+    assert "ai-image-generator-pwa-v40" in service_worker_js
     # HTML 與靜態資產都 network-first，避免新版 HTML 搭配舊版 JS。
     assert "return network.then(function(response){ return response || cached; });" in service_worker_js
     assert "return cached || network;" not in service_worker_js
@@ -635,6 +639,18 @@ def test_service_worker_cache_version_tracks_static_assets():
         f"'{expected}'，並把 CACHE_NAME（目前 '{cache_name.group(1)}'）的版本號 +1，"
         f"否則回訪使用者會繼續看到舊介面。"
     )
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is required for the history wall tests")
+def test_history_wall_writes_preserve_changes_from_another_tab():
+    result = subprocess.run(
+        ["node", "--test-name-pattern=history writes preserve", "tests/frontend/history-export.test.cjs"],
+        cwd=ROOT_DIR,
+        capture_output=True,
+        encoding="utf-8",
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_history_regenerate_restores_complete_settings_before_visible_generation():
@@ -1396,7 +1412,7 @@ def test_history_search_filters_tags_and_favorites_are_wired():
     assert 'filters.cloudOnly' in history_wall_js
     assert 'selectVisibleHistory' in history_wall_js
     assert 'deleteSelectedHistoryRecords' in history_wall_js
-    assert 'deleteRecords(records, ids)' in history_wall_js
+    assert 'deleteRecords(root.ImageHistoryStore.loadRecords(), ids)' in history_wall_js
     assert 'confirmAction(' in history_wall_js
     assert 'saveHistoryTags' in history_wall_js
     assert 'history-select' in history_wall_js
