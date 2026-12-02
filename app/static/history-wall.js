@@ -944,7 +944,7 @@
     var nextRecords;
     if (!root.ImageHistoryStore) { return; }
     nextRecords = safeStore('歷史記錄刪除失敗', function () {
-      var deletedRecords = root.ImageHistoryStore.deleteRecord(records, id);
+      var deletedRecords = root.ImageHistoryStore.deleteRecord(root.ImageHistoryStore.loadRecords(), id);
       return root.ImageHistoryStore.saveRecords(deletedRecords);
     }, null);
     if (!nextRecords) { return; }
@@ -975,14 +975,23 @@
       return;
     }
     nextRecords = safeStore('收藏狀態儲存失敗', function () {
-      var favoritedRecords = root.ImageHistoryStore.toggleFavorite(records, sourceRecord.id);
+      var latest = root.ImageHistoryStore.loadRecords();
+      var latestRecord = root.ImageHistoryStore.findRecordById(latest, sourceRecord.id);
+      // Keep the action shown by the card if another tab already applied it.
+      if (!latestRecord || latestRecord.favorite !== sourceRecord.favorite) { return latest; }
+      var favoritedRecords = root.ImageHistoryStore.toggleFavorite(latest, sourceRecord.id);
       return root.ImageHistoryStore.saveRecords(favoritedRecords);
     }, null);
     if (!nextRecords) { return; }
     records = nextRecords;
     renderHistoryWall();
     refreshSelectedRecord(sourceRecord.id);
-    setAppStatus(sourceRecord.favorite ? '已取消收藏' : '已加入收藏', 'done');
+    var updated = root.ImageHistoryStore.findRecordById(records, sourceRecord.id);
+    if (!updated) {
+      setAppStatus('找不到可收藏的作品', 'warn');
+      return;
+    }
+    setAppStatus(updated.favorite ? '已加入收藏' : '已取消收藏', 'done');
   }
 
   function saveHistoryTags() {
@@ -1002,13 +1011,19 @@
       return;
     }
     nextRecords = safeStore('標籤儲存失敗', function () {
-      var taggedRecords = root.ImageHistoryStore.updateRecordTags(records, record.id, editor.value);
+      var latest = root.ImageHistoryStore.loadRecords();
+      if (!root.ImageHistoryStore.findRecordById(latest, record.id)) { return latest; }
+      var taggedRecords = root.ImageHistoryStore.updateRecordTags(latest, record.id, editor.value);
       return root.ImageHistoryStore.saveRecords(taggedRecords);
     }, null);
     if (!nextRecords) { return; }
     records = nextRecords;
     renderHistoryWall();
     refreshSelectedRecord(record.id);
+    if (!root.ImageHistoryStore.findRecordById(records, record.id)) {
+      setAppStatus('尚無可儲存標籤的作品', 'warn');
+      return;
+    }
     setAppStatus('已儲存標籤', 'done');
   }
 
@@ -1171,7 +1186,7 @@
   function clearHistoryWall() {
     var nextRecords;
     if (!root.ImageHistoryStore) { return; }
-    if (records.length && !confirmAction('確定要清空全部歷史記錄嗎？此動作無法復原。')) {
+    if (root.ImageHistoryStore.loadRecords().length && !confirmAction('確定要清空全部歷史記錄嗎？此動作無法復原。')) {
       setAppStatus('已取消清空歷史', 'warn');
       return;
     }
@@ -1201,7 +1216,7 @@
       return;
     }
     nextRecords = safeStore('批次刪除歷史記錄失敗', function () {
-      var deletedRecords = root.ImageHistoryStore.deleteRecords(records, ids);
+      var deletedRecords = root.ImageHistoryStore.deleteRecords(root.ImageHistoryStore.loadRecords(), ids);
       return root.ImageHistoryStore.saveRecords(deletedRecords);
     }, null);
     if (!nextRecords) { return; }
@@ -1217,6 +1232,8 @@
     var sourceRecordId = toText(detail.sourceRecordId);
     var inputs = detail.provenanceInputs || [];
     var sourceIds = sourceRecordId ? [sourceRecordId] : [];
+    // The tab may have been open while another tab saved or removed artwork.
+    records = root.ImageHistoryStore.loadRecords();
     records.forEach(function (record) {
       if (record.provenance && inputs.some(function (input) { return input.original_sha256 === record.provenance.output_sha256; }) && sourceIds.indexOf(record.id) < 0) {
         sourceIds.push(record.id);
