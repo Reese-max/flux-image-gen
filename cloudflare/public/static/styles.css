@@ -2890,3 +2890,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
   .history-grid { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
+
+@media (max-width: 620px) { .history-card .history-actions .btn { min-height: 44px; } }
