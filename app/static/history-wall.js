@@ -668,6 +668,7 @@
       setAppStatus('找不到作品詳情', 'fail');
       return;
     }
+    var switchingRecord = selectedRecordId !== toText(sourceRecord.id);
     selectedRecordId = toText(sourceRecord.id);
     if (image) {
       try {
@@ -701,6 +702,17 @@
       tagEditor.value = getRecordTags(sourceRecord).join(', ');
     }
     renderVersionList(sourceRecord);
+    var titleOverlay = el('historyTitleOverlay');
+    if (titleOverlay) {
+      titleOverlay.hidden = !root.ImageProvenance.localOriginalImage(sourceRecord);
+      if (switchingRecord) {
+        titleOverlay.open = false;
+        el('historyTitleForm').reset();
+        setDetailText('historyTitleStatus', '');
+      }
+    }
+    var regenerate = el('regenerateHistoryDetail');
+    if (regenerate) { regenerate.hidden = sourceRecord.model === 'canvas' && sourceRecord.provider === 'local'; }
     if (root.ModalA11y && typeof root.ModalA11y.open === 'function') {
       root.ModalA11y.open(modal, el('closeHistoryDetail'));
     } else {
@@ -898,6 +910,104 @@
     setAppStatus('已匯出全部歷史備份檔與 receipts；保留完整描述，已排除刪除權杖與敏感網址。', 'done');
   }
 
+  function rasterizeHistoryTitle(source, title, position) {
+    var image = new Image();
+    image.src = source;
+    return image.decode().then(function () {
+      var width = image.naturalWidth;
+      var height = image.naturalHeight;
+      if (!width || !height || width > 4096 || height > 4096) {
+        throw new Error('此原圖的尺寸超出本機加字範圍。');
+      }
+      var canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      var context = canvas.getContext('2d');
+      if (!context) { throw new Error('此瀏覽器無法繪製標題。'); }
+      var padding = Math.max(4, Math.round(width * 0.06));
+      var maxTextWidth = width - 4 * padding;
+      var fontSize = Math.floor(Math.min(width, height) * 0.12);
+      var family = ' "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif';
+      context.font = 'bold ' + fontSize + 'px' + family;
+      var measured = context.measureText(title).width;
+      fontSize = Math.min(fontSize, Math.floor(fontSize * maxTextWidth / measured));
+      var panelHeight = Math.ceil(fontSize * 1.8);
+      if (!measured || fontSize < 12 || panelHeight + 2 * padding > height) {
+        throw new Error('標題太長或原圖太小，請縮短標題。');
+      }
+      var top = position === 'top' ? padding : height - padding - panelHeight;
+      context.drawImage(image, 0, 0);
+      context.fillStyle = 'rgba(0, 0, 0, 0.78)';
+      context.fillRect(padding, top, width - 2 * padding, panelHeight);
+      context.font = 'bold ' + fontSize + 'px' + family;
+      context.fillStyle = '#fff';
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillText(title, width / 2, top + panelHeight / 2);
+      return { image: canvas.toDataURL('image/png'), width: width, height: height };
+    });
+  }
+
+  function saveHistoryTitle(event) {
+    event.preventDefault();
+    var button = el('historyTitleSave');
+    if (button.disabled) { return; }
+    var parent = getSelectedRecord();
+    var api = root.ImageProvenance;
+    var store = root.ImageHistoryStore;
+    var source = api.localOriginalImage(parent);
+    var title = el('historyTitleText').value;
+    var position = el('historyTitlePosition').value;
+    if (!source || !title.trim() || title.length > 24 || /[\u0000-\u001f\u007f\u2028\u2029]/.test(title)) {
+      setDetailText('historyTitleStatus', '需要本機原圖和 1–24 字的單行標題。');
+      return;
+    }
+    button.disabled = true;
+    setDetailText('historyTitleStatus', '正在本機繪製標題…');
+    var outputRecord;
+    var parentHasChanged = '原稿或版本已變更，請重新開啟作品後再試。';
+    Promise.resolve().then(function () {
+      var originalBlob = api.imageBlob(source);
+      return Promise.all([rasterizeHistoryTitle(source, title, position), api.sha256(originalBlob)]);
+    }).then(function (values) {
+      var latest = store.loadRecords();
+      var original = store.findRecordById(latest, parent.id);
+      if (!original || api.localOriginalImage(original) !== source) { throw new Error(parentHasChanged); }
+      var output = values[0];
+      var sourceHash = values[1];
+      if (output.image.indexOf('data:image/png;base64,') !== 0) { throw new Error('無法輸出 PNG。'); }
+      outputRecord = store.createVersionRecord(latest, original, {
+        image: output.image, prompt: title, tags: ['本機加字'], width: output.width, height: output.height,
+        provider: 'local', model: 'canvas', size: original.size
+      });
+      var status = original.provenance && original.provenance.output_sha256 === sourceHash
+        ? original.provenance.credential.status : 'unsupported';
+      return api.createReceipt(outputRecord, { parent: original, operation: 'title_overlay',
+        inputs: [{ original_sha256: sourceHash, submitted_sha256: sourceHash, credential_status: status }] });
+    }).then(function (receipt) {
+      var latest = store.loadRecords();
+      var original = store.findRecordById(latest, parent.id);
+      if (!receipt.output_sha256) { throw new Error('無法核對新 PNG 的內容。'); }
+      if (!original || api.localOriginalImage(original) !== source ||
+          (original.provenance && original.provenance.receipt_sha256 || '') !== receipt.parent_receipt_sha256) {
+        throw new Error(parentHasChanged);
+      }
+      var currentVersion = store.createVersionRecord(latest, original, outputRecord);
+      if (currentVersion.versionNumber !== outputRecord.versionNumber || currentVersion.versionGroupId !== outputRecord.versionGroupId) {
+        throw new Error(parentHasChanged);
+      }
+      outputRecord.provenance = receipt;
+      try {
+        // Keep all existing records if the new PNG exceeds the local history capacity.
+        records = store.saveRecords([outputRecord].concat(latest), undefined, true);
+      } catch (_) { throw new Error('儲存失敗，請先釋出本機歷史空間。'); }
+      renderHistoryWall();
+      if (selectedRecordId === parent.id) { openHistoryDetail(outputRecord); }
+    }).catch(function (error) {
+      if (selectedRecordId === parent.id) { setDetailText('historyTitleStatus', error.message || '加字失敗，請再試一次。'); }
+    }).then(function () { button.disabled = false; });
+  }
+
   function switchToGenerateTab() {
     if (typeof root.showTab !== 'function' || !root.showTab('generate')) {
       setAppStatus('生成分頁尚未就緒', 'fail');
@@ -916,6 +1026,7 @@
       setAppStatus('尚無可再生的作品', 'warn');
       return;
     }
+    if (record.model === 'canvas' && record.provider === 'local') { return; }
     if (typeof root.ImageGenApp.isGenerationBusy === 'function' && root.ImageGenApp.isGenerationBusy()) {
       setAppStatus('正在生成或等待重試，請稍候再生', 'warn');
       return;
@@ -1360,6 +1471,7 @@
       exportAllJson.addEventListener('click', exportAllHistoryJson);
     }
     if (el('downloadHistoryReceipt')) { el('downloadHistoryReceipt').addEventListener('click', downloadReceipt); }
+    if (el('historyTitleForm')) { el('historyTitleForm').addEventListener('submit', saveHistoryTitle); }
     if (regenerateDetail) {
       regenerateDetail.addEventListener('click', regenerateHistoryDetail);
     }

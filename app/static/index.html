@@ -833,6 +833,20 @@
           <span>分享時隱藏提示詞</span>
         </label>
         <p class="custom-ideas-copy">作品 JSON 預設隱藏提示詞。取消勾選後，匯出的備份檔會包含你的中文描述、英文提示詞、畫面編號與設定；不包含刪除連結或敏感網址。</p>
+        <details id="historyTitleOverlay" hidden>
+          <summary>加短標題</summary>
+          <form id="historyTitleForm">
+            <label for="historyTitleText">單行標題</label>
+            <input id="historyTitleText" type="text" maxlength="24" required>
+            <label for="historyTitlePosition">位置</label>
+            <select id="historyTitlePosition">
+              <option value="bottom">下方</option>
+              <option value="top">上方</option>
+            </select>
+            <button id="historyTitleSave" class="btn secondary" type="submit">另存 PNG 版本</button>
+            <p id="historyTitleStatus" role="status"></p>
+          </form>
+        </details>
         <div class="modal-actions">
           <button id="downloadHistoryDetail" class="btn secondary" type="button">下載圖片</button>
           <button id="downloadHistoryReceipt" class="btn secondary" type="button">下載 receipt.json</button>
