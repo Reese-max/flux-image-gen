@@ -253,7 +253,8 @@
       prompt: uiRecord.prompt, providerPrompt: prompt, tags: uiRecord.tags, provider: data.provider || 'workers-ai',
       model: data.model || '@cf/black-forest-labs/flux-2-klein-4b', size: 'edit', seed: 0,
       providerProvenance: data.providerProvenance,
-      width: data.width || 0, height: data.height || 0, mode: 'normal', operation: 'edit', provenanceInputs: inputs };
+      width: data.width || 0, height: data.height || 0, mode: 'normal', operation: 'edit', provenanceInputs: inputs,
+      sourceRecordId: info.sourceRecordId || '' };
   }
 
   var EDIT_PROVIDER_UNAVAILABLE_MESSAGE = '此環境尚未啟用 Workers AI 改圖；仍可先整理參考圖與指令，啟用後再送出。';
@@ -369,6 +370,9 @@
   var keepFlags = {};
   var editInFlight = false;
   var providerAvailable = null;
+  var healthReady = false;
+  var restoringHistoryReferences = false;
+  var historyReferenceKey = 'imggen.editHistoryReferences.v1';
   var lastResult = null;   // { image, prompt, providerPrompt, beforeUrl }
   var compareOn = false;
 
@@ -392,7 +396,7 @@
   }
 
   function updateGoButton() {
-    var disabled = editInFlight || providerAvailable === false;
+    var disabled = editInFlight || !healthReady || restoringHistoryReferences || providerAvailable === false;
     goBtn.disabled = disabled;
     goBtn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
   }
@@ -400,6 +404,7 @@
   function applyHealth(data) {
     var availability = editAvailabilityFromHealth(data);
     providerAvailable = availability.available;
+    healthReady = true;
     updateGoButton();
     if (providerAvailable === false) {
       setStatus(availability.message, 'fail');
@@ -475,17 +480,76 @@
     });
   }
 
+  function recordImage(records, recordId) {
+    var record = root.ImageHistoryStore.findRecordById(records, recordId);
+    return root.ImageProvenance.localOriginalImage(record);
+  }
+
+  function prepareHistoryReference(entry) {
+    var records = root.ImageHistoryStore.loadRecords();
+    var image = recordImage(records, entry.recordId);
+    function unavailable(code) {
+      return { recordId: entry.recordId, role: entry.role, originalSha256: entry.originalSha256, error: code };
+    }
+    if (!image) { return Promise.resolve(unavailable('MISSING_REFERENCE')); }
+    return Promise.resolve().then(function () {
+      return prepareReference(root.ImageProvenance.imageBlob(image));
+    }).then(function (reference) {
+      var hash = reference.provenanceInput.original_sha256;
+      if (entry.originalSha256 && entry.originalSha256 !== hash) { return unavailable('STALE_REFERENCE'); }
+      return { recordId: entry.recordId, role: entry.role, originalSha256: hash, sourceImage: image,
+        blob: reference.blob, provenanceInput: reference.provenanceInput, url: URL.createObjectURL(reference.blob) };
+    }).catch(function () { return unavailable('MISSING_REFERENCE'); });
+  }
+
+  function saveHistoryReferences() {
+    var entries = selected.filter(function (item) { return item.recordId; }).map(function (item) {
+      return { recordId: item.recordId, role: item.role, originalSha256: item.originalSha256 };
+    });
+    try {
+      if (entries.length) { root.sessionStorage.setItem(historyReferenceKey, JSON.stringify(entries)); }
+      else { root.sessionStorage.removeItem(historyReferenceKey); }
+      return true;
+    } catch (_) {
+      if (entries.length) { setStatus('無法保存此分頁的歷史參考圖，重新整理前請先完成改圖。', 'fail'); }
+      return false;
+    }
+  }
+
+  function restoreHistoryReferences() {
+    var entries;
+    try { entries = JSON.parse(root.sessionStorage.getItem(historyReferenceKey)); } catch (_) { return Promise.resolve(); }
+    if (!Array.isArray(entries) || !root.ImageHistoryStore) { return Promise.resolve(); }
+    entries = entries.filter(function (entry) {
+      return entry && typeof entry.recordId === 'string' && entry.recordId &&
+        /^[a-f0-9]{64}$/.test(entry.originalSha256);
+    }).slice(0, MAX_EDIT_IMAGES);
+    if (!entries.length) { return Promise.resolve(); }
+    restoringHistoryReferences = true;
+    updateGoButton();
+    return Promise.all(entries.map(function (entry) {
+      return prepareHistoryReference({ recordId: entry.recordId, originalSha256: entry.originalSha256,
+        role: normalizeReferenceRole(entry.role) });
+    })).then(function (restored) {
+      selected = restored;
+      renderThumbs();
+    }).catch(function () { setStatus('無法還原歷史參考圖，請重新整理後再試。', 'fail'); }).then(function () {
+      restoringHistoryReferences = false;
+      updateGoButton();
+    });
+  }
+
   function renderThumbs() {
     thumbs.innerHTML = '';
     selected.forEach(function (item, index) {
       var wrap = document.createElement('div');
       wrap.className = 'edit-thumb';
       var im = document.createElement('img');
-      im.src = item.url;
+      if (item.url) { im.src = item.url; }
       im.alt = '第 ' + (index + 1) + ' 張';
       var tag = document.createElement('span');
       tag.className = 'edit-thumb-tag';
-      tag.textContent = '第 ' + (index + 1) + ' 張';
+      tag.textContent = item.error || ('第 ' + (index + 1) + ' 張');
       var role = document.createElement('select');
       role.className = 'edit-thumb-role';
       role.setAttribute('aria-label', '設定第 ' + (index + 1) + ' 張的參考用途');
@@ -498,6 +562,7 @@
       role.value = normalizeReferenceRole(item.role);
       role.addEventListener('change', function () {
         item.role = normalizeReferenceRole(role.value);
+        if (item.recordId) { saveHistoryReferences(); }
       });
       var moveUp = document.createElement('button');
       moveUp.type = 'button';
@@ -511,6 +576,7 @@
         tmp = selected[index - 1];
         selected[index - 1] = selected[index];
         selected[index] = tmp;
+        saveHistoryReferences();
         renderThumbs();
       });
       var moveDown = document.createElement('button');
@@ -525,6 +591,7 @@
         tmp = selected[index + 1];
         selected[index + 1] = selected[index];
         selected[index] = tmp;
+        saveHistoryReferences();
         renderThumbs();
       });
       var rm = document.createElement('button');
@@ -535,9 +602,10 @@
       rm.addEventListener('click', function () {
         URL.revokeObjectURL(item.url);
         selected.splice(index, 1);
+        if (item.recordId) { saveHistoryReferences(); }
         renderThumbs();
       });
-      wrap.appendChild(im);
+      if (item.url) { wrap.appendChild(im); }
       wrap.appendChild(tag);
       wrap.appendChild(role);
       wrap.appendChild(moveUp);
@@ -560,7 +628,7 @@
   // objectURL 並在仍有空位時加入 selected，避免部分失敗或超量時洩漏 objectURL。
   function handlePickedFiles(fileList) {
     var picked = Array.prototype.slice.call(fileList || []);
-    if (!picked.length) { return; }
+    if (!picked.length || restoringHistoryReferences) { return; }
     if (selected.length >= MAX_EDIT_IMAGES) {
       setStatus('最多只能 ' + MAX_EDIT_IMAGES + ' 張，請先移除再加', 'fail');
       return;
@@ -708,6 +776,7 @@
       promptEl.setAttribute('aria-label', copy.label);
     }
     selected.forEach(function (item) {
+      if (item.recordId) { return; }
       if (editMode === 'character') { item.role = 'character'; }
       if (editMode === 'product') { item.role = 'product'; }
     });
@@ -724,6 +793,26 @@
   setEditStrength(DEFAULT_STRENGTH);
   setEditMode('general');
   setResultActionsEnabled(false);
+  var historyReferencesRestored = restoreHistoryReferences();
+
+  root.ImageEdit.addHistoryReference = function (recordId) {
+    return historyReferencesRestored.then(function () {
+      if (editInFlight) { throw new Error('請等待目前的改圖完成。'); }
+      if (selected.some(function (item) { return item.recordId === recordId; })) { return; }
+      if (selected.length >= MAX_EDIT_IMAGES) { throw new Error('參考圖已滿，請先移除一張。'); }
+      var role = editMode === 'general' ? 'style' : editMode;
+      return prepareHistoryReference({ recordId: recordId, role: role }).then(function (reference) {
+        if (reference.error) { throw new Error('此作品沒有可用的本機原圖（' + reference.error + '）。'); }
+        if (editInFlight || selected.length >= MAX_EDIT_IMAGES) {
+          URL.revokeObjectURL(reference.url);
+          throw new Error('改圖正在處理或參考圖已滿，請稍後再試。');
+        }
+        selected.push(reference);
+        renderThumbs();
+        if (saveHistoryReferences() && providerAvailable !== false) { setStatus('歷史參考圖已加入。第一張歷史參考圖會是改圖親本。', 'done'); }
+      });
+    });
+  };
 
   function dataUrlToBlob(dataUrl) {
     if (typeof dataUrl !== 'string' || dataUrl.indexOf('data:') !== 0) {
@@ -824,14 +913,14 @@
     stage.appendChild(box);
   }
 
-  function showResult(mapped, finalPrompt, userPrompt) {
+  function showResult(mapped, finalPrompt, userPrompt, beforeBlob) {
     if (lastResult && lastResult.beforeUrl) { URL.revokeObjectURL(lastResult.beforeUrl); }
     lastResult = {
       image: mapped.image,
       prompt: userPrompt,
       providerPrompt: finalPrompt,
       // 另建一份 objectURL：使用者之後移除縮圖也不會讓對比圖失效。
-      beforeUrl: selected.length ? URL.createObjectURL(selected[0].blob) : ''
+      beforeUrl: URL.createObjectURL(beforeBlob)
     };
     compareOn = false;
     if (compareBtn) { compareBtn.setAttribute('aria-pressed', 'false'); }
@@ -882,6 +971,7 @@
           var blob = reference.blob;
           selected.forEach(function (item) { URL.revokeObjectURL(item.url); });
           selected = [{ blob: blob, provenanceInput: reference.provenanceInput, url: URL.createObjectURL(blob), name: 'edited.png', role: editMode === 'product' ? 'product' : (editMode === 'character' ? 'character' : 'style') }];
+          saveHistoryReferences();
           renderThumbs();
           resetResult();
           setStatus('已把結果放回參考圖，改一下指令就能再改一次', 'done');
@@ -962,6 +1052,7 @@
 
   goBtn.addEventListener('click', function () {
     var elapsedTimer;
+    if (editInFlight || restoringHistoryReferences) { return; }
     if (providerAvailable === false) {
       setStatus(EDIT_PROVIDER_UNAVAILABLE_MESSAGE, 'fail');
       setPreviewState('error', '服務不可用');
@@ -984,6 +1075,20 @@
       setPreviewState('error', '檢查參考圖');
       return;
     }
+    var savedReferences = selected.filter(function (item) { return item.recordId; });
+    if (savedReferences.length) {
+      var records = root.ImageHistoryStore.loadRecords();
+      for (var i = 0; i < savedReferences.length; i++) {
+        var reference = savedReferences[i];
+        var current = recordImage(records, reference.recordId);
+        var error = reference.error || (!current ? 'MISSING_REFERENCE' : (current !== reference.sourceImage ? 'STALE_REFERENCE' : ''));
+        if (error) {
+          setStatus('歷史參考圖無法使用（' + error + '），請移除後再加入。', 'fail');
+          return;
+        }
+      }
+    }
+    var sourceRecordId = savedReferences.length ? savedReferences[0].recordId : '';
     var prompt = (promptEl.value || '').trim();
     if (!prompt) {
       setStatus('請輸入改圖指令', 'fail');
@@ -1012,6 +1117,8 @@
     var finalPrompt = composeEditPrompt(prompt, selected, currentEditOptions());
     var fd = buildEditFormData(finalPrompt, selected.map(function (s) { return s.blob; }), token);
     var receiptInputs = selected.map(function (item) { return item.provenanceInput; });
+    var beforeBlob = (savedReferences[0] || selected[0]).blob;
+    var modeLabel = EDIT_MODE_COPY[editMode].title;
 
     fetch('/edit', { method: 'POST', body: fd })
       .then(function (resp) {
@@ -1022,9 +1129,9 @@
       .then(function (r) {
         var mapped = mapEditResponse(r.ok, r.status, r.data);
         if (mapped.image) {
-          showResult(mapped, finalPrompt, prompt);
+          showResult(mapped, finalPrompt, prompt, beforeBlob);
           document.dispatchEvent(new CustomEvent('imagegen:generated', {
-            detail: createHistoryRecord(r.data, finalPrompt, receiptInputs, { userPrompt: prompt, modeLabel: EDIT_MODE_COPY[editMode].title })
+            detail: createHistoryRecord(r.data, finalPrompt, receiptInputs, { userPrompt: prompt, modeLabel: modeLabel, sourceRecordId: sourceRecordId })
           }));
           setStatus('完成 ✓ · 耗時 ' + elapsedTimer.stop() + ' 秒', 'done');
         } else {
