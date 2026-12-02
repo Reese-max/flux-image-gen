@@ -233,6 +233,27 @@ class MiniMaxProviderTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(calls), 1)
                 self.assertIn("minimax", calls[0])
 
+    async def test_malformed_minimax_output_in_fallback_chain_stops_generation(self):
+        calls = []
+
+        def responder(url, headers, json):
+            calls.append(url)
+            if "minimax" in url:
+                return httpx.Response(200, json={"base_resp": {"status_code": 0}, "data": {}})
+            if "nvidia" in url:
+                return httpx.Response(500, json={"error": "nvidia down"})
+            raise AssertionError("Workers AI must not be called after a bad MiniMax response")
+
+        settings = Settings(
+            nvidia_api_key="nvapi-fake", minimax_api_key=FAKE_KEY,
+            cf_account_id="cf-acct", cf_api_token="cf-token",
+        )
+        with patch("app.image_service.httpx.AsyncClient", _client(responder)):
+            with self.assertRaises(ProviderError) as ctx:
+                await generate_image(GenerationRequest(prompt="x", model="dev", size="square"), settings)
+        self.assertEqual(ctx.exception.code, "bad_provider_response")
+        self.assertEqual(["minimax" if "minimax" in url else "nvidia" for url in calls], ["nvidia", "nvidia", "minimax"])
+
     def test_choose_provider_auto_prefers_nvidia_then_minimax_then_demo(self):
         from app.image_service import DemoProvider, NvidiaProvider, choose_provider
 
