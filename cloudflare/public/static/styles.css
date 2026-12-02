@@ -2841,3 +2841,6 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
   .history-card .history-actions .btn { padding-inline: 6px; }
   .tabs { position: static; }
 }
+@media (max-width: 760px) {
+  .history-prompt { -webkit-line-clamp: 4; line-clamp: 4; }
+}
