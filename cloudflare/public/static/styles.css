@@ -2931,3 +2931,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 @media (max-width: 560px) { #panel-generate .composer-options { grid-template-columns: minmax(0, 1fr); } #panel-generate .composer-options .option-field { flex-direction: row; align-items: center; gap: 6px; } }
 
 @media (max-width: 620px) { .history-batch-bar { padding-block: 4px; } }
+
+@media (min-width: 380px) and (max-width: 560px) { .history-batch-bar:has(#clearHistorySelection:disabled) { flex-direction: row; align-items: center; } .history-batch-bar:has(#clearHistorySelection:disabled) .history-batch-actions { display: contents; } }
