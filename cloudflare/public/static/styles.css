@@ -2946,3 +2946,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 @media (min-width: 761px) { .history-empty { display: grid; grid-template-columns: max-content max-content; justify-content: center; align-items: center; text-align: left; gap: 24px; } .history-empty-cta { margin: 0; } }
 
 .footer > div:first-child { text-wrap: balance; }
+
+.footer-word { white-space: nowrap; }
