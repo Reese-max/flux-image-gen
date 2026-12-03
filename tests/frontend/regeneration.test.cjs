@@ -43,7 +43,7 @@ function setup(transform, record = cat, staticPath = 'app/static') {
   }
   for (const id of ['plainPrompt', 'prompt', 'avoid', 'model', 'size', 'seed',
     'devSteps', 'devCfgScale', 'customWidth', 'customHeight', 'stage', 'dl',
-    'status', 'historyDetailModal', 'go', 'random']) {
+    'status', 'historyDetailModal', 'batchCount', 'go', 'random']) {
     elements[id] = element();
   }
   const document = {
@@ -92,7 +92,8 @@ const settle = () => new Promise(setImmediate);
 
 test('history regeneration compiles a legacy record without a final provider prompt', async () => {
   const legacy = { ...cat, providerPrompt: undefined };
-  const { app, wall, context, requests, generated } = setup(() => response({ prompt: 'A tabby cat resting on a green lawn' }), legacy);
+  const { app, wall, context, elements, requests, generated } = setup(() => response({ prompt: 'A tabby cat resting on a green lawn' }), legacy);
+  elements.batchCount.value = '2';
   app.setGenerationSettings({ prompt: girlPrompt, providerPrompt: girlProviderPrompt });
   wall.openHistoryDetail(context.ImageHistoryStore.loadRecords()[0]);
   wall.regenerateHistoryDetail();
@@ -100,6 +101,7 @@ test('history regeneration compiles a legacy record without a final provider pro
 
   assert.equal(requests[0].url, '/prompt/transform');
   assert.equal(requests[0].payload.source, cat.prompt);
+  assert.equal(requests[1].url, '/generate');
   assert.equal(requests[1].payload.prompt, cat.providerPrompt);
   assert.equal(requests[1].payload.userPrompt, cat.prompt);
   assert.equal(generated.at(-1).sourceRecordId, cat.id);
