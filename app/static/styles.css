@@ -2933,3 +2933,14 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 @media (max-width: 620px) { .history-batch-bar { padding-block: 4px; } }
 
 @media (min-width: 380px) and (max-width: 560px) { .history-batch-bar:has(#clearHistorySelection:disabled) { flex-direction: row; align-items: center; } .history-batch-bar:has(#clearHistorySelection:disabled) .history-batch-actions { display: contents; } }
+
+/* History workspace: expose common searches and group optional filters. */
+.history-more-filters { grid-column: 1 / -1; min-width: 0; }
+.history-more-filters summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text); background: var(--surface-2); }
+.history-more-filters summary::after { content: "+"; margin-left: auto; font-size: 20px; }
+.history-more-filters[open] summary::after { content: "−"; }
+.history-more-filters summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.history-more-filters-content { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding-top: 8px; }
+@media (min-width: 981px) { .history-more-filters-content { grid-template-columns: 1fr; } }
+@media (max-width: 360px) { .history-more-filters-content .history-date-filter { grid-column: 1 / -1; } }
+@media (min-width: 761px) { .history-empty { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; text-align: left; gap: 24px; } }
