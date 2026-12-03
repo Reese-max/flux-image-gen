@@ -2925,3 +2925,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 .history-card .history-actions .btn:first-child:hover { background: var(--surface); }
 
 .turnstile-gate .cf-turnstile:empty:has(+ .turnstile-status.fail) { display: none; }
+
+@media (max-width: 560px) { #panel-generate .composer-options .option-field { flex-direction: column; align-items: stretch; gap: 4px; } }
