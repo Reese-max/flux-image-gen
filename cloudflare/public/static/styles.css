@@ -2950,3 +2950,8 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 .footer-word { white-space: nowrap; }
 
 @media (max-width: 360px) { .footer-meta { font-size: 13px; } }
+
+.history-wall > .history-actions { justify-content: flex-end; margin-top: 16px; }
+.history-wall:has(> #historyFilters[hidden]) > .history-actions { display: none; }
+@media (min-width: 981px) { .history-wall > .history-actions { grid-column: 1 / -1; } }
+.history-wall > .history-actions #clearHistory { color: var(--danger-ink); border-color: var(--danger-ink); }
