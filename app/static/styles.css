@@ -2923,3 +2923,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 
 .history-card .history-actions .btn:first-child { background: var(--bg-2); }
 .history-card .history-actions .btn:first-child:hover { background: var(--surface); }
+
+.turnstile-gate .cf-turnstile:empty:has(+ .turnstile-status.fail) { display: none; }
