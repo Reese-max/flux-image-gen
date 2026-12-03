@@ -2914,3 +2914,7 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 @media (max-width: 360px) { .topbar .pill { font-size: 13px; } }
 
 .history-head #clearHistory { color: var(--danger-ink); border-color: var(--danger-ink); }
+
+@media (max-width: 620px) {
+  #clearHistorySelection:disabled, #deleteSelectedHistory:disabled { display: none; }
+}
