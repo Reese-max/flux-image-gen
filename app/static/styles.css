@@ -2926,4 +2926,4 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 
 .turnstile-gate .cf-turnstile:empty:has(+ .turnstile-status.fail) { display: none; }
 
-@media (max-width: 560px) { #panel-generate .composer-options .option-field { flex-direction: column; align-items: stretch; gap: 4px; } }
+@media (max-width: 380px) { #panel-generate .composer-options .option-field { flex-direction: column; align-items: stretch; gap: 4px; } }
