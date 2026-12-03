@@ -2918,3 +2918,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 @media (max-width: 620px) {
   #clearHistorySelection:disabled, #deleteSelectedHistory:disabled { display: none; }
 }
+
+@media (max-width: 620px) { .history-meta { font-size: 12px; line-height: 16px; } }
