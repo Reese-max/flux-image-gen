@@ -1717,7 +1717,7 @@ function generate(options){
     showGenerateFailure({ code: 'network', adviceCode: 'network', message: message, requestId: '', retryAfter: 0 }, 'generate_network', err);
   }
 
-  var batchCount = readBatchCount();
+  var batchCount = pendingSourceRecordId ? 1 : readBatchCount();
   var devTuning = readDevTuning();
   if(batchCount > 1){
     return fetch('/generate/batch', {
