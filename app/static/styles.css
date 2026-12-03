@@ -2945,4 +2945,4 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 @media (max-width: 360px) { .history-more-filters-content .history-date-filter { grid-column: 1 / -1; } }
 @media (min-width: 761px) { .history-empty { display: grid; grid-template-columns: max-content max-content; justify-content: center; align-items: center; text-align: left; gap: 24px; } .history-empty-cta { margin: 0; } }
 
-.footer > div:first-child { text-wrap: pretty; }
+.footer > div:first-child { text-wrap: balance; }
