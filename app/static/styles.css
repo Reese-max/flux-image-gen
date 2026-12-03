@@ -2920,3 +2920,6 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 }
 
 @media (max-width: 620px) { .history-meta { font-size: 12px; line-height: 16px; } }
+
+.history-card .history-actions .btn:first-child { background: var(--bg-2); }
+.history-card .history-actions .btn:first-child:hover { background: var(--surface); }
