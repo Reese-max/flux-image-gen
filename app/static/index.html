@@ -655,7 +655,7 @@
           <option value="portrait">直向</option>
         </select>
         <details class="history-more-filters">
-          <summary>日期、收藏與雲端篩選</summary>
+          <summary>日期篩選</summary>
           <div class="history-more-filters-content">
         <label class="history-date-filter" for="historyDateFrom">
           <span>起日</span>
@@ -665,6 +665,8 @@
           <span>迄日</span>
           <input id="historyDateTo" class="text-input" type="date" aria-label="篩選結束日期">
         </label>
+          </div>
+        </details>
         <label class="tutorial-check" for="historyFavoritesOnly">
           <input id="historyFavoritesOnly" type="checkbox">
           <span>只看收藏</span>
@@ -673,8 +675,6 @@
           <input id="historyCloudOnly" type="checkbox">
           <span>只看雲端</span>
         </label>
-          </div>
-        </details>
       </div>
       <div id="historyBatchBar" class="history-batch-bar" hidden>
         <span id="historySelectionCount">尚未選取作品</span>
