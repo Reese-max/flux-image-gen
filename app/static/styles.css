@@ -2943,4 +2943,4 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 .history-more-filters-content { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding-top: 8px; }
 @media (min-width: 981px) { .history-more-filters-content { grid-template-columns: 1fr; } }
 @media (max-width: 360px) { .history-more-filters-content .history-date-filter { grid-column: 1 / -1; } }
-@media (min-width: 761px) { .history-empty { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; text-align: left; gap: 24px; } }
+@media (min-width: 761px) { .history-empty { display: grid; grid-template-columns: max-content max-content; justify-content: center; align-items: center; text-align: left; gap: 24px; } }
