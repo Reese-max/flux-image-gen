@@ -161,6 +161,111 @@ test('real C2PA fixtures and generation/edit/share/download/export roundtrip in 
     assert.doesNotMatch(sharing.html, /Private cat artwork|a cat in a garden/);
     assert.deepEqual(errors, []);
     assert.equal(outgoing.filter(url => !url.includes('huggingface.co')).length, 0, 'C2PA checks must remain local');
+
+    // The narrow finishing flow uses three fixed CJK titles and an actual C2PA parent.
+    const titles = [
+      { id: 'poster', title: '明日開幕', width: 480, height: 600 },
+      { id: 'thumbnail', title: '三分鐘看懂', width: 640, height: 360 },
+      { id: 'social', title: '秋季限定', width: 480, height: 480 },
+    ];
+    await page.evaluate(items => {
+      const store = ImageHistoryStore;
+      const originals = items.map(item => {
+        const canvas = document.createElement('canvas');
+        canvas.width = item.width;
+        canvas.height = item.height;
+        const drawing = canvas.getContext('2d');
+        drawing.fillStyle = '#0b5d61';
+        drawing.fillRect(0, 0, canvas.width, canvas.height);
+        return { id: item.id, image: canvas.toDataURL(), prompt: 'Fixture background', width: item.width, height: item.height };
+      });
+      store.saveRecords(originals.concat(store.loadRecords()));
+    }, titles);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await page.evaluate(() => {
+      window.fixtureTitles = [];
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+        window.fixtureTitles.push(text);
+        return fillText.call(this, text, ...args);
+      };
+    });
+    const showTitleForm = async id => {
+      await page.evaluate(id => {
+        ImageHistoryWall.openHistoryDetail(ImageHistoryStore.findRecordById(ImageHistoryStore.loadRecords(), id));
+      }, id);
+      await page.locator('#historyTitleOverlay summary').click();
+    };
+    const draw = async (id, title, position) => {
+      await showTitleForm(id);
+      await page.locator('#historyTitlePosition').selectOption(position);
+      await page.locator('#historyTitleText').fill(title);
+      await page.locator('#historyTitleText').press('Enter');
+      await page.waitForFunction(({ id, title }) => ImageHistoryStore.loadRecords().some(record =>
+        record.sourceRecordId === id && record.prompt === title && record.provenance?.receipt_sha256), { id, title });
+      return page.evaluate(({ id, title }) => ImageHistoryStore.loadRecords().find(record =>
+        record.sourceRecordId === id && record.prompt === title), { id, title });
+    };
+    const aiBeforeTitle = aiCalls;
+    const r2BeforeTitle = objects.size;
+    const rendered = [];
+    for (const item of titles) {
+      const result = await draw(item.id, item.title, item.id === 'thumbnail' ? 'top' : 'bottom');
+      rendered.push(result.image);
+      assert.equal(result.provenance.settings.mode, 'title_overlay');
+      assert.equal(result.provenance.credential.status, 'unknown_after_transform');
+      assert.equal(result.versionNumber, 2);
+      assert.equal(result.versionGroupId, item.id);
+      const bytes = Buffer.from(result.image.split(',')[1], 'base64');
+      assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
+      assert.equal(bytes.readUInt32BE(16), item.width);
+      assert.equal(bytes.readUInt32BE(20), item.height);
+      const downloadEvent = page.waitForEvent('download');
+      await page.locator('#downloadHistoryDetail').click();
+      assert.deepEqual(readFileSync(await (await downloadEvent).path()), bytes);
+      await page.locator('#closeHistoryDetail').click();
+    }
+    const wrongTitle = await draw('poster', '明日開場', 'bottom');
+    assert.notEqual(wrongTitle.image, rendered[0], 'changing one CJK glyph must change the PNG');
+    await page.locator('#closeHistoryDetail').click();
+    const composed = await draw(parent.id, '明日開幕', 'top');
+    assert.equal(composed.provenance.parent_receipt_sha256, parent.provenance.receipt_sha256);
+    assert.equal(composed.provenance.inputs[0].original_sha256, parent.provenance.output_sha256);
+    await page.locator('#historyDetailProvenance').filter({ hasText: 'hash verified' }).waitFor();
+    const childExport = page.waitForEvent('download');
+    await page.locator('#exportHistoryJson').click();
+    const titleArtwork = JSON.parse(readFileSync(await (await childExport).path(), 'utf8'));
+    assert.equal(titleArtwork.sourceRecordId, parent.id);
+    assert.equal(titleArtwork.provenance.credential.status, 'unknown_after_transform');
+    assert.equal(await page.evaluate(id => ImageHistoryStore.findRecordById(ImageHistoryStore.loadRecords(), id).image, parent.id),
+      parent.image, 'title overlay must preserve the C2PA original');
+    assert.deepEqual(await page.evaluate(() => window.fixtureTitles), [...titles.map(item => item.title), '明日開場', '明日開幕']);
+    assert.equal(aiCalls, aiBeforeTitle);
+    assert.equal(objects.size, r2BeforeTitle);
+    await page.locator('#closeHistoryDetail').click();
+
+    await showTitleForm('poster');
+    const beforeQuota = await page.evaluate(() => {
+      const key = ImageHistoryStore.STORAGE_KEY;
+      const setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (target, value) {
+        if (target === key) throw new DOMException('fixture quota limit', 'QuotaExceededError');
+        return setItem.call(this, target, value);
+      };
+      return localStorage.getItem(key);
+    });
+    await page.locator('#historyTitleText').fill('容量失敗');
+    await page.locator('#historyTitleText').press('Enter');
+    await page.locator('#historyTitleStatus').filter({ hasText: '儲存失敗' }).waitFor();
+    await page.reload();
+    assert.equal(await page.evaluate(() => localStorage.getItem(ImageHistoryStore.STORAGE_KEY)), beforeQuota);
+    assert.equal(await page.evaluate(async id => {
+      const record = ImageHistoryStore.findRecordById(ImageHistoryStore.loadRecords(), id);
+      return (await ImageProvenance.verifyReceipt(record)).credential_status;
+    }, composed.id), 'unknown_after_transform');
+    console.log('[title-overlay] three CJK PNG fixtures, exact Canvas strings, download bytes, C2PA lineage, quota rollback PASS');
+
     const pending = await page.evaluate(({ image }) => {
       C2paInspector.inspect = () => new Promise(() => {});
       for (const [id, output] of [['cold-pending', image], ['remote-output', 'https://provider.example/image?token=private']]) {
