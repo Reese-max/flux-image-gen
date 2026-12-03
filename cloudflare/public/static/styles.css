@@ -2948,3 +2948,5 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 .footer > div:first-child { text-wrap: balance; }
 
 .footer-word { white-space: nowrap; }
+
+@media (max-width: 360px) { .footer-meta { font-size: 13px; } }
