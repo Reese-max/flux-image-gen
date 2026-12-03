@@ -1487,6 +1487,24 @@
         }
       });
     }
+    var useEditReference = el('useHistoryEditReference');
+    if (useEditReference) {
+      useEditReference.addEventListener('click', function () {
+        var record = getSelectedRecord();
+        if (!record || useEditReference.disabled) { return; }
+        useEditReference.disabled = true;
+        root.ImageFeatureLoader.load('edit').then(function () {
+          return root.ImageEdit.addHistoryReference(record.id);
+        }).then(function () {
+          if (selectedRecordId === record.id) {
+            closeHistoryDetail();
+            if (root.showTab('edit')) { el('editPrompt').focus(); }
+          }
+        }).catch(function (error) {
+          root.ImageGenApp.showToast(error.message || '無法加入歷史參考圖。', 'warn');
+        }).then(function () { useEditReference.disabled = false; });
+      });
+    }
     if (historySearch) {
       historySearch.addEventListener('input', applyHistoryFilters);
     }
