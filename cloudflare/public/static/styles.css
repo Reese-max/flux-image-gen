@@ -3001,7 +3001,7 @@ body:has(#panel-history:not([hidden])) .hero { display: none; }
   .history-wall > .history-head { margin-bottom: 12px; }
   .history-head .ideas-title { font-size: 22px; }
   .history-filters:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-  #historySearch, .history-more-filters { grid-column: 1 / -1; }
+  #historySearch { grid-column: span 1; }
   .history-more-filters-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .history-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
