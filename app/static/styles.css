@@ -3014,3 +3014,4 @@ body:has(#panel-history:not([hidden])) .hero { display: none; }
 }
 
 body:has(#historyGrid > .history-empty) #historyStorageNote { display: block; margin: 4px 0 0; }
+@media (max-width: 560px) { .history-empty { text-wrap: balance; } }
