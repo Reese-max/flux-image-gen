@@ -2851,7 +2851,7 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
   .history-wall > .history-head { align-items: flex-start; gap: 8px; margin-bottom: 12px; }
 }
 @media (max-width: 760px) {
-  .history-prompt { text-wrap: balance; }
+  .history-prompt { text-wrap: pretty; }
 }
 @media (max-width: 760px) {
   .history-batch-bar { gap: 8px; padding-block: 8px; }
