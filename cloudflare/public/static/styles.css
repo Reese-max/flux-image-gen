@@ -2649,7 +2649,7 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   .tab { transition: none; }
 }
 
-/* 手機版：四個分頁固定等寬，使用短標籤，確保「歷史」不被截斷。 */
+/* 手機版：三個功能分頁等寬排列，使用短標籤，確保「歷史」不被截斷。 */
 @media (max-width: 620px) {
   .hero { margin-bottom: 16px; }
   .eyebrow { margin-bottom: 8px; }
@@ -2666,7 +2666,7 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   .tabs {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2px;
     padding: 4px;
     overflow: visible;
