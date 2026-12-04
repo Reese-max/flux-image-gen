@@ -3010,6 +3010,7 @@ body:has(#panel-history:not([hidden])) .hero { display: none; }
 }
 @media (max-width: 360px) {
   .history-wall { padding: 12px; }
+  .history-body { padding: 8px; }
   body:has(#historyGrid > .history-empty) .history-wall { padding-inline: 16px; }
   .history-filters:not([hidden]) { gap: 6px; }
   .history-filters .tutorial-check { padding-inline: 8px; }
