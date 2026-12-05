@@ -3281,7 +3281,8 @@ body:has(#historyGrid > .history-empty) #historyStorageNote { display: block; ma
 }
 
 @media (min-width: 761px) and (max-width: 980px) {
-  .example-grid .example-card:last-child { grid-column: span 2; }
+  .example-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .example-grid .example-card:last-child { grid-column: auto; }
   .example-grid .example-body { align-content: start; }
 }
 
