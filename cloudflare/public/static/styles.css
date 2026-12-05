@@ -159,12 +159,14 @@ body {
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 .workspace-icon-btn span {
-  font-size: 25px;
-  line-height: 1;
-  transform: translateY(-1px);
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
 }
 .workspace-icon-btn:hover {
   border-color: var(--accent-line);
@@ -306,7 +308,7 @@ body {
   display: none;
 }
 .generation-workspace.is-controls-collapsed .workspace-icon-btn span {
-  transform: rotate(-90deg);
+  transform: translateX(-2px) rotate(-45deg);
 }
 body.is-workspace-resizing {
   cursor: col-resize;
