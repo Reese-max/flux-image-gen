@@ -306,7 +306,7 @@ body {
   display: none;
 }
 .generation-workspace.is-controls-collapsed .workspace-icon-btn span {
-  transform: rotate(180deg) translateY(1px);
+  transform: rotate(-90deg);
 }
 body.is-workspace-resizing {
   cursor: col-resize;
