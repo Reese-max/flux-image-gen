@@ -3438,3 +3438,23 @@ body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: c
   .history-card .history-actions .btn:last-child { min-width: 48px; }
 }
 
+
+/* An unselected batch bar stays available without presenting as a separate panel. */
+.history-batch-bar:has(#clearHistorySelection:disabled) {
+  min-height: 44px;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+@media (max-width: 760px) {
+  .history-batch-bar:has(#clearHistorySelection:disabled) .history-batch-actions {
+    display: flex;
+    width: auto;
+    flex-wrap: nowrap;
+  }
+  .history-batch-bar:has(#clearHistorySelection:disabled) .history-batch-actions .btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+  }
+}
