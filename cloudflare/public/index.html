@@ -634,49 +634,56 @@
         </div>
 
       </div>
-      <div id="historyFilters" class="history-filters" role="group" aria-label="歷史篩選" hidden>
-        <input id="historySearch" class="text-input" type="search" aria-label="搜尋歷史作品" placeholder="描述或標籤">
-        <details class="history-more-filters">
-          <summary>日期篩選</summary>
-          <div class="history-more-filters-content">
-        <label class="history-date-filter" for="historyDateFrom">
-          <span>起日</span>
-          <input id="historyDateFrom" class="text-input" type="date" aria-label="篩選起始日期">
-        </label>
-        <label class="history-date-filter" for="historyDateTo">
-          <span>迄日</span>
-          <input id="historyDateTo" class="text-input" type="date" aria-label="篩選結束日期">
-        </label>
-          </div>
-        </details>
-        <select id="historyModelFilter" class="text-input" aria-label="依畫質篩選">
-          <option value="">所有畫質</option>
-          <option value="草稿">草稿</option>
-          <option value="平衡">平衡</option>
-          <option value="精緻">精緻</option>
-          <option value="自訂">自訂</option>
-        </select>
-        <select id="historySizeFilter" class="text-input" aria-label="依尺寸篩選">
-          <option value="">所有尺寸</option>
-          <option value="square">方形</option>
-          <option value="landscape">橫向</option>
-          <option value="portrait">直向</option>
-        </select>
-        <label class="tutorial-check" for="historyFavoritesOnly">
-          <input id="historyFavoritesOnly" type="checkbox">
-          <span>只看收藏</span>
-        </label>
-        <label class="tutorial-check" for="historyCloudOnly">
-          <input id="historyCloudOnly" type="checkbox">
-          <span>只看雲端</span>
-        </label>
-      </div>
+      <div class="history-tools">
+        <div id="historyFilters" class="history-filters" role="group" aria-label="歷史篩選" hidden>
+          <input id="historySearch" class="text-input" type="search" aria-label="搜尋歷史作品" placeholder="搜尋描述或標籤">
+          <details class="history-advanced-filters">
+            <summary>篩選條件</summary>
+            <div class="history-advanced-content">
+              <details class="history-more-filters">
+                <summary>日期篩選</summary>
+                <div class="history-more-filters-content">
+                  <label class="history-date-filter" for="historyDateFrom">
+                    <span>起日</span>
+                    <input id="historyDateFrom" class="text-input" type="date" aria-label="篩選起始日期">
+                  </label>
+                  <label class="history-date-filter" for="historyDateTo">
+                    <span>迄日</span>
+                    <input id="historyDateTo" class="text-input" type="date" aria-label="篩選結束日期">
+                  </label>
+                </div>
+              </details>
+              <select id="historyModelFilter" class="text-input" aria-label="依畫質篩選">
+                <option value="">所有畫質</option>
+                <option value="草稿">草稿</option>
+                <option value="平衡">平衡</option>
+                <option value="精緻">精緻</option>
+                <option value="自訂">自訂</option>
+              </select>
+              <select id="historySizeFilter" class="text-input" aria-label="依尺寸篩選">
+                <option value="">所有尺寸</option>
+                <option value="square">方形</option>
+                <option value="landscape">橫向</option>
+                <option value="portrait">直向</option>
+              </select>
+              <label class="tutorial-check" for="historyFavoritesOnly">
+                <input id="historyFavoritesOnly" type="checkbox">
+                <span>只看收藏</span>
+              </label>
+              <label class="tutorial-check" for="historyCloudOnly">
+                <input id="historyCloudOnly" type="checkbox">
+                <span>只看雲端</span>
+              </label>
+            </div>
+          </details>
+        </div>
       <div id="historyBatchBar" class="history-batch-bar" hidden>
         <span id="historySelectionCount">尚未選取作品</span>
         <div class="history-batch-actions">
           <button id="selectVisibleHistory" class="btn mini secondary" type="button">選取目前篩選</button>
           <button id="clearHistorySelection" class="btn mini secondary" type="button" disabled>取消選取</button>
           <button id="deleteSelectedHistory" class="btn mini danger" type="button" disabled>刪除選取</button>
+        </div>
         </div>
       </div>
       <div id="historyGrid" class="history-grid" aria-live="polite"></div>
