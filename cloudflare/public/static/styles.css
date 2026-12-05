@@ -3198,3 +3198,55 @@ body:has(#historyGrid > .history-empty) #historyStorageNote { display: block; ma
   .title { max-width: 100%; font-size: 22px; line-height: 1.2; text-wrap: balance; }
   .turnstile-gate .cf-turnstile { transform: scale(.97); transform-origin: left top; }
 }
+/* Local pass r3: make the product promise part of the application frame. */
+@media (min-width: 1100px) {
+  .topbar {
+    grid-template-columns: max-content minmax(230px, 1fr) max-content max-content;
+    gap: 18px;
+    align-items: center;
+  }
+  .topbar > .brand { grid-column: 1; }
+  .topbar > .hero { grid-column: 2; grid-row: 1; display: block; min-width: 0; margin: 0; }
+  .topbar > .tabs { grid-column: 3; grid-row: 1; }
+  .topbar > .topbar-actions { grid-column: 4; grid-row: 1; }
+  .topbar > .hero .eyebrow,
+  .topbar > .hero .help-btn { display: none; }
+  .topbar > .hero .title { margin: 0 0 3px; font-size: clamp(22px, 2vw, 27px); line-height: 1.15; white-space: nowrap; }
+  .topbar > .hero .lede { display: block; max-width: 44ch; margin: 0; font-size: 12px; line-height: 1.4; }
+  .topbar > .tabs { justify-self: end; }
+  .topbar { margin-bottom: 14px; padding-bottom: 10px; }
+  .topbar .demo-notice { grid-column: 1 / -1; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .topbar {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    grid-template-rows: auto auto;
+    gap: 8px 14px;
+    align-items: center;
+  }
+  .topbar > .brand { grid-column: 1; grid-row: 1; }
+  .topbar > .hero { grid-column: 2; grid-row: 1; display: block; min-width: 0; margin: 0; }
+  .topbar > .tabs { grid-column: 1 / 3; grid-row: 2; justify-self: start; }
+  .topbar > .topbar-actions { grid-column: 3; grid-row: 1; }
+  .topbar > .hero .eyebrow,
+  .topbar > .hero .help-btn { display: none; }
+  .topbar > .hero .title { margin: 0 0 2px; font-size: 22px; line-height: 1.15; white-space: nowrap; }
+  .topbar > .hero .lede { display: block; margin: 0; font-size: 11px; line-height: 1.35; }
+  .topbar { margin-bottom: 14px; }
+  .topbar .demo-notice { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .topbar > .hero { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .topbar > .tabs { grid-row: 3; }
+  .topbar > .hero .eyebrow,
+  .topbar > .hero .lede,
+  .topbar > .hero .help-btn { display: none; }
+  .topbar > .hero .title { margin: 0; }
+  .topbar .demo-notice { grid-column: 1 / -1; }
+}
+@media (max-width: 360px) {
+  .topbar > .hero { grid-row: 2; }
+  .topbar > .tabs { grid-row: 3; }
+  .topbar > .topbar-actions { display: contents; }
+  .topbar > .topbar-actions .pill { grid-column: 1 / -1; grid-row: 4; }
+}
