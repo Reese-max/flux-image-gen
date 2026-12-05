@@ -2874,6 +2874,9 @@ body[data-tab="usage"] #mobileGenerateBar { display: none !important; }
 .canvas-statusbar { font-size: 12px; }
 .canvas-state { font-weight: 800; }
 .example-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1200px) {
+  .example-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 body:has(#tab-history[aria-selected="true"]) #turnstileGate { display: none; }
 body:has(#panel-edit:not([hidden])) .hero { display: none; }
 
