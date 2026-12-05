@@ -2922,7 +2922,6 @@ body:has(#panel-edit:not([hidden])) .hero { display: none; }
   .generation-controls textarea { min-height: 112px; }
   .workspace-panel-head { min-height: 48px; padding: 6px 12px; }
   .generation-preview { min-height: 0; }
-  #generationPreview:has(.canvas-empty):not(:has(#stage[aria-busy="true"])) { display: flex; }
   #generationPreview .stage { min-height: 230px; }
   .idea-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow: visible; }
   .idea-grid .idea { min-width: 0; padding: 7px; }
