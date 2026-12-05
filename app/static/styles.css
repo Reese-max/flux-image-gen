@@ -3250,3 +3250,19 @@ body:has(#historyGrid > .history-empty) #historyStorageNote { display: block; ma
   .topbar > .topbar-actions { display: contents; }
   .topbar > .topbar-actions .pill { grid-column: 1 / -1; grid-row: 4; }
 }
+/* Local pass r6: expose both short choices in one compact decision row. */
+@media (max-width: 560px) {
+  #panel-generate .composer-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #panel-generate .composer-options .option-field {
+    min-width: 0;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #panel-generate .composer-options .field-label { padding-left: 0; font-size: 12px; }
+  #panel-generate .composer-options .select-wrap,
+  #panel-generate .composer-options select { width: 100%; min-width: 0; }
+}
