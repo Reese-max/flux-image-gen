@@ -3458,3 +3458,9 @@ body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: c
     min-height: 44px;
   }
 }
+.history-batch-bar:has(#clearHistorySelection:disabled) {
+  width: fit-content;
+  max-width: 100%;
+  justify-content: flex-start;
+  justify-self: start;
+}
