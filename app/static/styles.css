@@ -3265,7 +3265,7 @@ body:has(#historyGrid > .history-empty) #historyStorageNote { display: block; ma
     flex-direction: column;
     gap: 4px;
   }
-  #panel-generate .composer-options .field-label { padding-left: 0; font-size: 12px; }
+  #panel-generate .composer-options .field-label { padding-left: 0; color: var(--text); font-size: 13px; font-weight: 600; }
   #panel-generate .composer-options .select-wrap,
   #panel-generate .composer-options select { width: 100%; min-width: 0; }
 }
