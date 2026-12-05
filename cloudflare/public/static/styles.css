@@ -3266,3 +3266,15 @@ body:has(#historyGrid > .history-empty) #historyStorageNote { display: block; ma
   #panel-generate .composer-options .select-wrap,
   #panel-generate .composer-options select { width: 100%; min-width: 0; }
 }
+/* Keep the portrait cabin artwork inside its landscape example frame. */
+.cabin-focused-thumb { position: relative; }
+.cabin-focused-thumb .example-cabin-focus {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+\n
