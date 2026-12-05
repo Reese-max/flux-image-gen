@@ -3286,4 +3286,11 @@ body:has(#historyGrid > .history-empty) #historyStorageNote { display: block; ma
   .example-grid .example-body { align-content: start; }
 }
 
+@media (max-width: 760px) {
+  .topbar { margin-bottom: 8px; }
+  .turnstile-gate { gap: 6px 12px; margin-bottom: 8px; }
+  .turnstile-status { font-size: 13px; }
+}
+
+\n
 \n
