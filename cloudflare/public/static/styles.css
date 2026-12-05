@@ -3385,7 +3385,7 @@ body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: c
 }
 .history-card { border-radius: 14px; box-shadow: none; }
 .history-card:hover, .history-card:focus-within { transform: none; box-shadow: 0 8px 24px rgba(59, 50, 41, .08); }
-.history-select { width: 22px; height: 22px; box-shadow: 0 0 0 2px var(--surface); }
+.history-select { width: 22px; height: 22px; box-shadow: none; }
 .history-select:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
 .history-card-favorite { width: 38px; height: 38px; }
 .history-body { gap: 8px; padding: 14px; }
@@ -3437,3 +3437,4 @@ body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: c
   .history-card .history-actions .btn { padding-inline: 5px; }
   .history-card .history-actions .btn:last-child { min-width: 48px; }
 }
+
