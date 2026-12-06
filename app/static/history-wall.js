@@ -1036,6 +1036,15 @@
     document.head.appendChild(style);
   }
 
+  function installHistorySelectionStyle() {
+    var style;
+    if (el('dlHistorySelectionStyle')) { return; }
+    style = document.createElement('style');
+    style.id = 'dlHistorySelectionStyle';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-select{appearance:none!important;width:38px!important;height:38px!important;border:1px solid var(--line-2)!important;border-radius:50%!important;background:rgba(255,255,255,.92)!important;box-shadow:var(--shadow-sm)!important}body:has(#panel-history:not([hidden])) .history-select::before{inset:-3px!important}body:has(#panel-history:not([hidden])) .history-select::after{content:"";position:absolute;left:12px;top:11px;width:10px;height:10px;border:1.5px solid var(--text);border-radius:2px}body:has(#panel-history:not([hidden])) .history-select:checked{background:var(--accent-2)!important;border-color:var(--accent-2)!important}body:has(#panel-history:not([hidden])) .history-select:checked::after{left:14px;top:9px;width:7px;height:12px;border:solid #fff;border-width:0 2px 2px 0;border-radius:0;transform:rotate(45deg)}body:has(#panel-history:not([hidden])) .history-select:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}';
+    document.head.appendChild(style);
+  }
+
   function createHistoryCard(record) {
     var card = document.createElement('article');
     var select = document.createElement('input');
@@ -1416,6 +1425,7 @@
     }
     installNarrowHistoryMetaStyle();
     installHistoryActionAlignmentStyle();
+    installHistorySelectionStyle();
     applyHistoryFilters();
   });
   document.addEventListener('keydown', function (event) {
