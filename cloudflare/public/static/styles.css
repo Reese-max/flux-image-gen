@@ -3521,3 +3521,14 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
   .history-select-label-wide { display: none; }
   .history-select-label-compact { display: inline; }
 }
+
+/* Local pass r12: separate technical metadata from the artwork description. */
+@media (max-width: 760px) {
+  body:has(#panel-history:not([hidden])) .history-body {
+    gap: 6px;
+  }
+  body:has(#panel-history:not([hidden])) .history-meta {
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+  }
+}
