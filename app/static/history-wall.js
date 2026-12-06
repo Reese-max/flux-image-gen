@@ -1027,6 +1027,15 @@
     document.head.appendChild(style);
   }
 
+  function installHistoryActionAlignmentStyle() {
+    var style;
+    if (el('dlHistoryActionAlignmentStyle')) { return; }
+    style = document.createElement('style');
+    style.id = 'dlHistoryActionAlignmentStyle';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-card .history-actions{margin-top:auto!important}';
+    document.head.appendChild(style);
+  }
+
   function createHistoryCard(record) {
     var card = document.createElement('article');
     var select = document.createElement('input');
@@ -1401,6 +1410,7 @@
       saveTags.addEventListener('click', saveHistoryTags);
     }
     installNarrowHistoryMetaStyle();
+    installHistoryActionAlignmentStyle();
     applyHistoryFilters();
   });
   document.addEventListener('keydown', function (event) {
