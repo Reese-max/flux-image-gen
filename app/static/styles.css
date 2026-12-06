@@ -3494,3 +3494,23 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
     font-weight: 600;
   }
 }
+
+/* Local pass r10: keep the mobile app bar in task order and compact the live status. */
+@media (max-width: 560px) {
+  body:has(#panel-history:not([hidden])) .topbar {
+    grid-template-rows: auto auto auto;
+  }
+  body:has(#panel-history:not([hidden])) .topbar > .tabs {
+    grid-row: 2;
+  }
+  body:has(#panel-history:not([hidden])) .topbar > .topbar-actions .pill {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+    flex: 0 1 auto;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
