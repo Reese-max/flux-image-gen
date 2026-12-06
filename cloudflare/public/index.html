@@ -628,7 +628,10 @@
     <section id="historyWall" class="history-wall glass" aria-label="歷史記錄牆">
       <div class="history-head">
         <div>
-          <div class="ideas-title">作品歷史</div>
+          <div class="history-title-line">
+            <div class="ideas-title">作品歷史</div>
+            <button id="selectVisibleHistory" class="btn mini secondary history-select-visible" type="button">選取目前篩選</button>
+          </div>
           <p class="custom-ideas-copy">瀏覽、搜尋與整理先前生成的圖片作品。</p>
           <p id="historyStorageNote" class="custom-ideas-copy" hidden>歷史作品只保存在這台瀏覽器。</p>
         </div>
@@ -676,7 +679,6 @@
               </label>
             </div>
           </details>
-          <button id="selectVisibleHistory" class="btn mini secondary history-select-visible" type="button">選取目前篩選</button>
         </div>
       <div id="historyBatchBar" class="history-batch-bar" hidden>
         <span id="historySelectionCount">尚未選取作品</span>
