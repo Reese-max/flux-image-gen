@@ -38,13 +38,6 @@
   </script>
 </head>
 <body>
-  <div class="aurora" aria-hidden="true">
-    <span class="blob blob-a"></span>
-    <span class="blob blob-b"></span>
-    <span class="blob blob-c"></span>
-    <span class="grain"></span>
-  </div>
-
   <main class="shell">
     <div id="oldbrowser" class="oldbrowser" role="alert" aria-hidden="true" hidden>⚠️ 偵測到你的瀏覽器較舊，部分功能可能無法運作。建議改用最新版 Chrome、Edge、Firefox 或 Safari。</div>
 
@@ -54,12 +47,6 @@
         <span class="brand-name">Fluxi</span>
         <span class="badge">v1.4.0</span>
       </div>
-      <header class="hero">
-        <p class="eyebrow">打中文就出圖 · 免學提示詞 · 適合簡報和社群</p>
-        <h1 class="title">一句中文，<br>生成可用圖片。</h1>
-        <p class="lede">Fluxi 會把你的中文描述，整理成適合簡報、社群、產品與角色的圖片。</p>
-        <button id="openTutorial" class="mini-btn help-btn" type="button" aria-label="開啟快速教學">？教學</button>
-      </header>
       <nav class="tabs" role="tablist" aria-label="功能分頁">
         <button class="tab is-active" id="tab-generate" role="tab" type="button" aria-label="生成圖片" aria-selected="true" aria-controls="panel-generate" data-tab="generate">
           <span class="tab-ico" aria-hidden="true">✦</span><span class="tab-label">生成圖片</span><span class="tab-mobile-label" aria-hidden="true">生成</span>
@@ -80,6 +67,15 @@
       </div>
     </header>
 
+    <section class="hero studio-intro" aria-labelledby="studioTitle">
+      <p class="eyebrow">中文圖片創作</p>
+      <div class="studio-intro-copy">
+        <h1 class="title" id="studioTitle">一句中文，生成可用圖片。</h1>
+        <p class="lede">寫下畫面，Fluxi 會整理描述並呈現在右側畫布。</p>
+      </div>
+      <button id="openTutorial" class="mini-btn help-btn" type="button" aria-label="開啟快速教學">快速教學</button>
+    </section>
+
     <div id="demo-notice" class="demo-notice" role="status" aria-live="polite" aria-hidden="true" hidden>
       <span class="demo-ico" aria-hidden="true">⚠️</span>
       <span>目前是<b>展示模式</b>，畫面上的產出為示意圖，尚未接上真實生成服務。</span>
@@ -96,8 +92,8 @@
       <aside class="generation-controls glass" id="generationControls" aria-label="生成設定面板">
         <div class="workspace-panel-head">
           <div class="workspace-panel-title">
-            <span class="section-kicker">創作控制台</span>
-            <strong>生成設定</strong>
+            <span class="section-kicker">第一步</span>
+            <strong>寫下畫面</strong>
           </div>
           <button id="toggleGenerationControls" class="workspace-icon-btn" type="button" aria-label="收合生成設定面板" aria-expanded="true" aria-controls="generationControlsBody" title="收合生成設定">
             <span class="workspace-chevron" aria-hidden="true"></span>
@@ -108,7 +104,6 @@
       <div class="prompt-tool product-first" aria-label="中文圖片創作">
         <div class="section-heading">
           <h2>描述你想呈現的畫面</h2>
-          <p>適合簡報插圖、社群圖、產品概念圖、角色設定與靈感草稿。</p>
         </div>
         <label class="final-prompt-label" for="plainPrompt">圖片描述</label>
         <p id="plainPromptHelp" class="visually-hidden">必填。請用中文描述主體、場景、風格或用途；按生成圖片後系統會自動整理好再出圖。</p>
@@ -295,8 +290,8 @@
       <section class="generation-preview glass" id="generationPreview" aria-label="圖片預覽工作區">
         <div class="result-heading" id="resultHeading">
           <div>
-            <span class="section-kicker">預覽畫布</span>
-            <h2>生成畫布</h2>
+            <span class="section-kicker">作品</span>
+            <h2>圖片畫布</h2>
           </div>
           <div class="canvas-heading-tools">
             <span class="canvas-preset-chip" id="canvasPresetChip">1024 × 1024</span>
@@ -313,12 +308,14 @@
         </div>
         <section class="stage" id="stage" role="region" aria-label="生成結果，可使用滑鼠滾輪縮放、拖曳平移，或鍵盤加減號縮放" aria-live="polite" aria-busy="false" tabindex="0">
           <div class="canvas-empty">
-            <span class="canvas-empty-mark" aria-hidden="true">✦</span>
-            <strong>準備好開始創作</strong>
-            <p>輸入中文描述後，生成結果會顯示在這個畫布。</p>
-            <div class="canvas-empty-hints" aria-hidden="true">
-              <span>描述主體</span><i>＋</i><span>指定風格</span><i>＋</i><span>選擇用途</span>
+            <span class="canvas-empty-mark" aria-hidden="true">✳</span>
+            <span class="canvas-empty-kicker">作品會出現在這裡</span>
+            <strong>先寫下一個畫面</strong>
+            <p>從主體或場景開始，再選擇風格與用途。</p>
+            <div class="canvas-empty-hints" aria-label="創作順序">
+              <span>描述主體</span><span>挑選風格</span><span>設定用途</span>
             </div>
+            <a class="canvas-empty-link" href="#ideasSection">或從靈感範例開始</a>
           </div>
         </section>
 
@@ -350,7 +347,7 @@
 
     <!-- 靈感 section：原「靈感」分頁內容併入生成分頁（#ideas hash 會捲動到這裡；元素 id 全部保留） -->
     <section class="ideas" id="ideasSection" aria-label="提示詞靈感">
-      <div class="ideas-title">✦ 幫我想梗<span class="hint">（點一下只帶入描述，不會自動消耗額度）</span></div>
+      <div class="ideas-title">從靈感開始<span class="hint">點選只會帶入描述，不會開始生成</span></div>
       <div class="idea-grid">
         <button class="idea" type="button" data-plain="一幅寧靜的中國水墨山水畫，雲霧繚繞的山巒，留白極簡，優雅淡雅" data-prompt="a serene traditional Chinese ink painting of misty mountains, minimalist, elegant"><img class="idea-thumb" width="1024" height="1024" data-src="/static/examples/idea-ink.webp" alt="" loading="lazy" decoding="async"><span class="lbl">水墨山水</span></button>
         <button class="idea" type="button" data-plain="未來感的台北夜市，霓虹燈光，賽博龐克風格，雨後地面倒影，電影感" data-prompt="a futuristic Taipei night market, neon lights, cyberpunk, rain reflections, cinematic"><img class="idea-thumb" width="1024" height="1024" data-src="/static/examples/idea-cyber-market.webp" alt="" loading="lazy" decoding="async"><span class="lbl">賽博夜市</span></button>
