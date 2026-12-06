@@ -3338,8 +3338,17 @@ body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: c
   list-style: none;
 }
 .history-advanced-filters > summary::-webkit-details-marker { display: none; }
-.history-advanced-filters > summary::after { content: "+"; color: var(--accent-2); font-size: 18px; line-height: 1; }
-.history-advanced-filters[open] > summary::after { content: "−"; }
+.history-advanced-filters > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 140ms ease;
+}
+.history-advanced-filters[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 .history-advanced-filters > summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .history-advanced-content {
   display: grid;
