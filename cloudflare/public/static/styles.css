@@ -3486,3 +3486,11 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
     padding-inline: 16px;
   }
 }
+
+/* Local pass r9: make the artwork description the clear first text read on mobile. */
+@media (max-width: 760px) {
+  body:has(#panel-history:not([hidden])) .history-prompt {
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
