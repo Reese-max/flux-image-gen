@@ -350,7 +350,7 @@ def test_showcase_images_are_wired_and_present():
     styles = read_static("styles.css")
     examples_dir = STATIC_DIR / "examples"
 
-    gallery_imgs = re.findall(r'<div class="example-thumb"><img[^>]*\sdata-src="(/static/examples/[^"]+\.webp)"', html)
+    gallery_imgs = re.findall(r'<div class="example-thumb(?: [^"]*)?"><img[^>]*\sdata-src="(/static/examples/[^"]+\.webp)"', html)
     idea_imgs = re.findall(r'<img class="idea-thumb"[^>]*\sdata-src="(/static/examples/[^"]+\.webp)"', html)
     assert len(gallery_imgs) >= 8
     assert len(idea_imgs) == 5
