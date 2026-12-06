@@ -1058,6 +1058,11 @@
     favorite.setAttribute('aria-pressed', record.favorite ? 'true' : 'false');
     favorite.title = record.favorite ? '取消收藏' : '加入收藏';
     thumb.className = 'history-thumb';
+    thumb.addEventListener('load', function () {
+      if (thumb.naturalHeight > thumb.naturalWidth) {
+        thumb.style.objectPosition = 'center 10%';
+      }
+    });
     thumb.src = toText(record.thumbnail || record.image);
     thumb.alt = 'history image';
     body.className = 'history-body';
