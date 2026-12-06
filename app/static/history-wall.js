@@ -1032,7 +1032,7 @@
     if (el('dlHistoryActionAlignmentStyle')) { return; }
     style = document.createElement('style');
     style.id = 'dlHistoryActionAlignmentStyle';
-    style.textContent = 'body:has(#panel-history:not([hidden])) .history-card .history-actions{margin-top:auto!important}body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child{color:var(--muted)!important}body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child:hover,body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child:focus-visible{color:var(--danger-ink)!important}@media(max-width:360px){body:has(#panel-history:not([hidden])) .history-card .history-actions{gap:8px!important}}';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-card .history-actions{margin-top:auto!important}body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child{color:var(--muted)!important}body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child:hover,body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child:focus-visible{color:var(--danger-ink)!important}@media(max-width:360px){body:has(#panel-history:not([hidden])) .history-card .history-actions{gap:8px!important}}@media(min-width:981px){body:has(#panel-history:not([hidden])) #historyGrid{max-width:none!important;width:100%!important;margin-inline:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-content:stretch!important}}@media(min-width:1600px){body:has(#panel-history:not([hidden])) #historyGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}';
     document.head.appendChild(style);
   }
 
