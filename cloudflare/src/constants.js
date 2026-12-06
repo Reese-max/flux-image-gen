@@ -160,6 +160,8 @@ export const IMAGE_RETRY_BACKOFF_MS = 500;
 // waits until the edge kills the whole request as an ugly 1101. Mirrors the
 // FastAPI request_timeout_seconds + 504 "timeout" mapping.
 export const IMAGE_FETCH_TIMEOUT_MS = 60_000;
+export const PROVIDER_OUTPUT_TIMEOUT_MS = 15_000;
+export const MAX_PROVIDER_OUTPUT_BYTES = 24 * 1024 * 1024;
 // Workers AI normally completes well below this threshold. Fail over before the
 // old 2 × 60s retry path turns a transient model stall into a two-minute wait.
 export const WORKERS_AI_FETCH_TIMEOUT_MS = 45_000;
@@ -192,6 +194,10 @@ export const MAX_EDIT_IMAGE_BYTES = 12 * 1024 * 1024;
 // 餘裕（50 MiB），避免在解析 formData 前把整個 body 讀進記憶體。
 export const MAX_EDIT_BODY_BYTES = MAX_EDIT_IMAGES * MAX_EDIT_IMAGE_BYTES + 2 * 1024 * 1024;
 export const MAX_BATCH_COUNT = 4;
+// Keep multi-image requests within the upstream provider's single in-flight
+// capacity. Each task still settles independently so the API can return partial
+// successes with the original batch indexes when one provider call fails.
+export const MAX_BATCH_CONCURRENCY = 1;
 
 // --- Cloud gallery (R2) ---
 export const GALLERY_PREFIX = "gallery/";

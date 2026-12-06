@@ -346,6 +346,46 @@ for (const variant of ['original', 'tampered', 'legacy', 'uncached']) {
   });
 }
 
+test('history writes preserve another tab’s artwork when toggling a favorite', () => {
+  const env = setupEnvironment({ useRealStore: true });
+  const store = env.window.ImageHistoryStore;
+  const original = store.loadRecords()[0];
+  const fromOtherTab = { ...original, id: 'other-tab', tags: ['keep'] };
+  store.saveRecords([fromOtherTab, original]);
+
+  env.window.ImageHistoryWall.toggleHistoryFavorite(original);
+  assert.deepEqual(Array.from(store.loadRecords(), record => [record.id, record.favorite]), [
+    ['other-tab', false], [original.id, true]
+  ]);
+});
+
+test('history writes preserve the action shown on a stale favorite button', () => {
+  const seed = setupEnvironment().record;
+  for (const favorite of [false, true]) {
+    const env = setupEnvironment({ useRealStore: true, records: [{ ...seed, favorite }] });
+    const store = env.window.ImageHistoryStore;
+    const original = store.loadRecords()[0];
+    store.saveRecords(store.toggleFavorite([original], original.id));
+
+    env.window.ImageHistoryWall.toggleHistoryFavorite(original);
+    assert.equal(store.loadRecords()[0].favorite, !favorite);
+  }
+});
+
+test('history writes preserve another tab’s additions and deletions when adding an artwork', async () => {
+  const env = setupEnvironment({ useRealStore: true });
+  const store = env.window.ImageHistoryStore;
+  const fromOtherTab = { ...store.loadRecords()[0], id: 'other-tab', tags: ['keep'] };
+  store.saveRecords([fromOtherTab]);
+  const detail = { ...env.record, id: 'new-generation' };
+  await env.context.document.dispatchEvent({ type: 'imagegen:generated', detail });
+
+  const latest = store.loadRecords();
+  assert.deepEqual(Array.from(latest, record => record.id), [detail.id, 'other-tab']);
+  assert.ok(latest[0].provenance.receipt_sha256);
+  assert.deepEqual(Array.from(latest[1].tags), ['keep']);
+});
+
 for (const mutation of ['delete', 'metadata', 'image', 'cache']) {
   test('pending receipt respects a newer persisted history change: ' + mutation, async () => {
     const seed = setupEnvironment().record;

@@ -143,7 +143,7 @@
       provider: identifier(source.provider), model: identifier(source.model),
       settings: { seed: number(settings.seed), size: identifier(settings.size), width: number(settings.width) || 0,
         height: number(settings.height) || 0, steps: number(settings.steps), cfg: number(settings.cfg),
-        mode: ['generate', 'edit', 'regenerate'].indexOf(settings.mode) >= 0 ? settings.mode : 'generate' },
+        mode: ['generate', 'edit', 'regenerate', 'title_overlay'].indexOf(settings.mode) >= 0 ? settings.mode : 'generate' },
       prompt_sha256: digest(source.prompt_sha256), provider_prompt_sha256: digest(source.provider_prompt_sha256),
       created_at: /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(source.created_at) ? source.created_at : '',
       output_sha256: digest(source.output_sha256), parent_receipt_sha256: digest(source.parent_receipt_sha256),
@@ -179,12 +179,17 @@
         provider_provenance: record.providerProvenance
     });
   }
+  function inspectOutput(blob, mode, inspect) {
+    if (!blob) { return { status: 'unsupported', codes: [] }; }
+    if (mode === 'title_overlay') { return { status: 'unknown_after_transform', codes: [] }; }
+    return inspectCredentials(blob, { inspect: inspect, transformed: mode === 'edit' });
+  }
   function createReceipt(record, options) {
     var opts = options || {};
     var receipt = pendingReceipt(record, opts);
     var blob;
     try { blob = imageBlob(localOriginalImage(record) || record.image); } catch (error) { blob = null; }
-    return Promise.all([blob ? inspectCredentials(blob, { inspect: opts.inspect, transformed: receipt.settings.mode === 'edit' }) : { status: 'unsupported', codes: [] },
+    return Promise.all([inspectOutput(blob, receipt.settings.mode, opts.inspect),
       sha256(record.userPrompt || record.prompt || ''), sha256(record.providerPrompt || record.prompt || ''), blob ? sha256(blob) : ''
     ]).then(function (values) {
       receipt.credential = values[0]; receipt.prompt_sha256 = values[1]; receipt.provider_prompt_sha256 = values[2]; receipt.output_sha256 = values[3];
@@ -196,7 +201,7 @@
     if (!receipt || !receipt.output_sha256 || !receipt.receipt_sha256) { return Promise.resolve({ status: 'unavailable', credential_status: 'unsupported' }); }
     return Promise.resolve().then(function () {
       var blob = imageBlob(localOriginalImage(record) || record.image);
-      return Promise.all([receiptHash(receipt), sha256(blob), inspectCredentials(blob, { transformed: receipt.settings.mode === 'edit' })]);
+      return Promise.all([receiptHash(receipt), sha256(blob), inspectOutput(blob, receipt.settings.mode)]);
     }).then(function (hashes) {
       var valid = receipt.record_id === record.id && receipt.receipt_sha256 === hashes[0] && receipt.output_sha256 === hashes[1];
       return { status: valid ? 'hash_verified' : 'modified', credential_status: valid ? hashes[2].status : 'invalid' };
