@@ -3532,3 +3532,18 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
     padding-top: 6px;
   }
 }
+
+/* Local pass r13: strengthen prompt-first hierarchy and quiet the topic tags. */
+@media (max-width: 760px) {
+  body:has(#panel-history:not([hidden])) .history-prompt {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  body:has(#panel-history:not([hidden])) .history-tag {
+    border-color: var(--line);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+}
