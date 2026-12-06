@@ -3308,7 +3308,7 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs,
 body:has(#panel-history:not([hidden])) .topbar > .brand,
 body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: center; }
 .history-wall { padding: clamp(20px, 2.4vw, 32px); }
-.history-wall > .history-head { margin-bottom: 22px; }
+.history-wall > .history-head { margin-bottom: 16px; }
 .history-head .ideas-title { font-size: clamp(26px, 2.4vw, 32px); line-height: 1.18; }
 .history-head .custom-ideas-copy { margin-top: 8px; max-width: 54ch; font-size: 15px; line-height: 1.55; }
 .history-tools { grid-column: 1 / -1; display: grid; gap: 10px; margin-bottom: 22px; }
