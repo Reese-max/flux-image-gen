@@ -365,7 +365,7 @@ def test_showcase_images_are_wired_and_present():
     styles = read_static("styles.css")
     examples_dir = STATIC_DIR / "examples"
 
-    gallery_imgs = re.findall(r'<div class="example-thumb"><img[^>]*\sdata-src="(/static/examples/[^"]+\.webp)"', html)
+    gallery_imgs = re.findall(r'<div class="example-thumb(?: [^"]*)?"><img[^>]*\sdata-src="(/static/examples/[^"]+\.webp)"', html)
     idea_imgs = re.findall(r'<img class="idea-thumb"[^>]*\sdata-src="(/static/examples/[^"]+\.webp)"', html)
     assert len(gallery_imgs) >= 8
     assert len(idea_imgs) == 5
@@ -614,7 +614,7 @@ def test_service_worker_static_cache_is_safe():
     assert "'/generate'" not in service_worker_js
     assert '"/generate"' not in service_worker_js
     assert "caches.delete" in service_worker_js
-    assert "ai-image-generator-pwa-v43" in service_worker_js
+    assert "ai-image-generator-pwa-v44" in service_worker_js
     # HTML 與靜態資產都 network-first，避免新版 HTML 搭配舊版 JS。
     assert "return network.then(function(response){ return response || cached; });" in service_worker_js
     assert "return cached || network;" not in service_worker_js
