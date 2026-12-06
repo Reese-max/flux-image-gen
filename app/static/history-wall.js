@@ -1032,7 +1032,7 @@
     if (el('dlHistoryActionAlignmentStyle')) { return; }
     style = document.createElement('style');
     style.id = 'dlHistoryActionAlignmentStyle';
-    style.textContent = 'body:has(#panel-history:not([hidden])) .history-card .history-actions{margin-top:auto!important}';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-card .history-actions{margin-top:auto!important}@media(max-width:360px){body:has(#panel-history:not([hidden])) .history-card .history-actions{gap:8px!important}}';
     document.head.appendChild(style);
   }
 
