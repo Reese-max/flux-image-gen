@@ -3513,6 +3513,11 @@ body:has(#panel-history:not([hidden])) .topbar .brand .badge {
   border-color: var(--line);
 }
 
+/* Local pass r21: center the history tab group by removing its asymmetric global margins. */
+body:has(#panel-history:not([hidden])) .topbar > .tabs {
+  margin-block: 0;
+}
+
 /* Local pass r10: keep the mobile app bar in task order and compact the live status. */
 @media (max-width: 560px) {
   body:has(#panel-history:not([hidden])) .topbar {
