@@ -3506,6 +3506,13 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
   }
 }
 
+/* Local pass r19: treat the version badge as neutral metadata beside the active tab. */
+body:has(#panel-history:not([hidden])) .topbar .brand .badge {
+  color: var(--muted);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
 /* Local pass r10: keep the mobile app bar in task order and compact the live status. */
 @media (max-width: 560px) {
   body:has(#panel-history:not([hidden])) .topbar {
