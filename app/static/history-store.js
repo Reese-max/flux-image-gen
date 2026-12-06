@@ -530,11 +530,14 @@
     return parseRecords(raw);
   }
 
-  function saveRecords(records, storage) {
+  function saveRecords(records, storage, preserveHistory) {
     var store = getStorage(storage);
     var normalized = normalizeRecordList(records);
     var nextRecords = normalized.slice();
 
+    if (preserveHistory && (!store || typeof store.setItem !== 'function' || normalized.length !== records.length)) {
+      throw new Error('本機歷史空間不足');
+    }
     if (!store || typeof store.setItem !== 'function') {
       return normalized;
     }
@@ -544,7 +547,7 @@
         store.setItem(STORAGE_KEY, JSON.stringify(exportRecordCollection(nextRecords)));
         return nextRecords;
       } catch (error) {
-        if (nextRecords.length <= 1) {
+        if (preserveHistory || nextRecords.length <= 1) {
           throw error;
         }
         nextRecords.pop();

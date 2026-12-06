@@ -1,0 +1,289 @@
+{
+  "time": "2026-12-01T20:51:22.075Z",
+  "repoSha": "11e9cb828b43ed2ef6b738e35c5cb5124f43cd36",
+  "node": "v26.7.0",
+  "browser": "149.0.7827.55",
+  "fontSha256": "c6481c5d93420aeac11087367dae56ae7492eb1989ce42f4ca5d5aa5e2db3116",
+  "C2PALocalFixtureSha256": "a2d14755db55de67a47c04090340d8266e892367be4104a45626d7a6fa6e9ffd",
+  "rows": [
+    {
+      "id": "poster",
+      "text": "明日開幕",
+      "dimensions": [
+        480,
+        600
+      ],
+      "format": "image/png",
+      "base": {
+        "sha256": "94a7fd522669dc2fcfd48f896c3667eb95695a3c59eb7bd7a09fb344d523c64a"
+      },
+      "controlWrong": {
+        "sha256": "559e7fa6751f2e07f41c600896301ad834e9df0a0c203ed5bacefa6c76174652"
+      },
+      "A": {
+        "pillow": "13.0.0",
+        "codepoints": [
+          26126,
+          26085,
+          38283,
+          24149
+        ],
+        "rasterMs": 177.008,
+        "bytes": 4508,
+        "sha256": "d67f14a844931b751496bedd71e277d45d792f8b77ffc68f98a7524d39a3c363"
+      },
+      "B": {
+        "bytes": 12022,
+        "sha256": "86334a9f497abf8df4575c5855f5e7e918927154d59836b48546d7f859d84603",
+        "glyphs": [
+          {
+            "char": "明",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "日",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "開",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "幕",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          }
+        ],
+        "lineage": {
+          "exactText": "明日開幕",
+          "parent": "poster-base",
+          "group": "poster-base",
+          "version": 2
+        },
+        "downloadedSha256": "86334a9f497abf8df4575c5855f5e7e918927154d59836b48546d7f859d84603"
+      }
+    },
+    {
+      "id": "thumbnail",
+      "text": "三分鐘看懂",
+      "dimensions": [
+        640,
+        360
+      ],
+      "format": "image/png",
+      "base": {
+        "sha256": "d1eaba7934dd94bd76d55351bea46f388cf5f9269e42a4da7b242217e4298848"
+      },
+      "controlWrong": {
+        "sha256": "cb711c7da9a592bc509b88e512f4ee72333120ad7bd054cc323acb245f396b5c"
+      },
+      "A": {
+        "pillow": "13.0.0",
+        "codepoints": [
+          19977,
+          20998,
+          37912,
+          30475,
+          25026
+        ],
+        "rasterMs": 132.068,
+        "bytes": 6042,
+        "sha256": "6f94b0aa6642b8939d0e65a838b37cca6a9e09e53d809c009d12a9aba01f6268"
+      },
+      "B": {
+        "bytes": 13260,
+        "sha256": "7830bec7620f8a119ad31ad6a075806838cf721347483cc97b0551aed4855958",
+        "glyphs": [
+          {
+            "char": "三",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "分",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "鐘",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "看",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "懂",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          }
+        ],
+        "lineage": {
+          "exactText": "三分鐘看懂",
+          "parent": "thumbnail-base",
+          "group": "thumbnail-base",
+          "version": 2
+        },
+        "downloadedSha256": "7830bec7620f8a119ad31ad6a075806838cf721347483cc97b0551aed4855958"
+      }
+    },
+    {
+      "id": "social",
+      "text": "秋季限定",
+      "dimensions": [
+        480,
+        480
+      ],
+      "format": "image/png",
+      "base": {
+        "sha256": "be30f11960fcdf4aecb4beee6412d67f060a24c9f17dcafd6023ffe02bec9e1c"
+      },
+      "controlWrong": {
+        "sha256": "717a0068de09fd6884bf5bf3af7e6ef039eb0075eefd63446f5d2bba8a11a869"
+      },
+      "A": {
+        "pillow": "13.0.0",
+        "codepoints": [
+          31179,
+          23395,
+          38480,
+          23450
+        ],
+        "rasterMs": 117.863,
+        "bytes": 6453,
+        "sha256": "f963fd051275f88524f3f3f0adabe1d483d8227677c588af2d5a0da8cb7bd1d6"
+      },
+      "B": {
+        "bytes": 13023,
+        "sha256": "be1249e31a09d039e7b41bef9c6e2475ebdf9ef575677a62c42479dd8582bc1b",
+        "glyphs": [
+          {
+            "char": "秋",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "季",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "限",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          },
+          {
+            "char": "定",
+            "width": 40,
+            "differsFromMissing": true,
+            "drawsInk": true
+          }
+        ],
+        "lineage": {
+          "exactText": "秋季限定",
+          "parent": "social-base",
+          "group": "social-base",
+          "version": 2
+        },
+        "downloadedSha256": "be1249e31a09d039e7b41bef9c6e2475ebdf9ef575677a62c42479dd8582bc1b"
+      }
+    }
+  ],
+  "credentials": {
+    "source": "present_untrusted",
+    "reencoded": "absent",
+    "transformed": "unknown_after_transform",
+    "legacyField": null,
+    "normalized": "unknown_after_transform",
+    "verification": {
+      "status": "hash_verified",
+      "credential_status": "unknown_after_transform"
+    },
+    "settingsMode": "edit",
+    "sourceInput": {
+      "original_sha256": "a2d14755db55de67a47c04090340d8266e892367be4104a45626d7a6fa6e9ffd",
+      "submitted_sha256": "a2d14755db55de67a47c04090340d8266e892367be4104a45626d7a6fa6e9ffd",
+      "original_credential_status": "present_untrusted",
+      "credential_status": "present_untrusted",
+      "transform": "none"
+    },
+    "parentHashLinked": true,
+    "sourceBytesUnchanged": true
+  },
+  "reloadEntries": [
+    [
+      "c2pa-child",
+      "Derived title"
+    ],
+    [
+      "c2pa-source",
+      "Synthetic C2PA fixture"
+    ],
+    [
+      "social-title",
+      "秋季限定"
+    ],
+    [
+      "social-base",
+      "Synthetic background"
+    ],
+    [
+      "thumbnail-title",
+      "三分鐘看懂"
+    ],
+    [
+      "thumbnail-base",
+      "Synthetic background"
+    ],
+    [
+      "poster-title",
+      "明日開幕"
+    ],
+    [
+      "poster-base",
+      "Synthetic background"
+    ]
+  ],
+  "afterReload": {
+    "result": {
+      "status": "hash_verified",
+      "credential_status": "unknown_after_transform"
+    },
+    "sourceInput": {
+      "original_sha256": "a2d14755db55de67a47c04090340d8266e892367be4104a45626d7a6fa6e9ffd",
+      "submitted_sha256": "a2d14755db55de67a47c04090340d8266e892367be4104a45626d7a6fa6e9ffd",
+      "original_credential_status": "present_untrusted",
+      "credential_status": "present_untrusted",
+      "transform": "none"
+    }
+  },
+  "badge": "hash verified：圖片與 receipt 雜湊相符；Content Credentials：轉換後未知／可能已剝除；Provider：；Model：schnell；來源：c2pa-source；Receipt SHA-256：96d394d0f6c9ca0a977bc427b6c72d5745ae82f25cc891e36d86e429ff838fbe",
+  "singleExport": {
+    "filename": "history_c2pa-child.json",
+    "parent": "c2pa-source",
+    "prompt": "[private]",
+    "credential": "unknown_after_transform",
+    "downloadedSha256": "90c771970177a2fb82d9f6ea527dec0903519176b18bffe885e24b6aa6e2f12e"
+  },
+  "providerCalls": 0,
+  "transformations": 0,
+  "blocked": [],
+  "pageErrors": []
+}

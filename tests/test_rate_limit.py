@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from app.rate_limit import (
     InMemoryRateLimiter,
     check_generation_rate_limit,
@@ -65,6 +67,29 @@ def test_rate_limit_tier_separates_demo_and_live():
     assert rate_limit_tier(Settings(image_provider="demo", nvidia_api_key="live-key")) == "demo"
     assert rate_limit_tier(Settings(image_provider="auto", nvidia_api_key="")) == "demo"
     assert rate_limit_tier(Settings(image_provider="auto", nvidia_api_key="live-key")) == "live"
+
+
+@pytest.mark.parametrize("provider", ["auto", "minimax"])
+def test_minimax_only_uses_the_live_generation_limit(provider):
+    reset_rate_limiter()
+    request = SimpleNamespace(headers={}, client=SimpleNamespace(host="203.0.113.19"))
+    settings = Settings(
+        image_provider=provider,
+        nvidia_api_key="",
+        cf_account_id="",
+        cf_api_token="",
+        minimax_api_key="synthetic-key",
+        rate_limit_enabled=True,
+        generate_rate_limit_per_window=1,
+        demo_generate_rate_limit_per_window=2,
+    )
+
+    first = check_generation_rate_limit(request, settings, route="generate")
+    second = check_generation_rate_limit(request, settings, route="generate")
+
+    assert first.allowed is True
+    assert second.allowed is False
+    assert second.limit == 1
 
 
 def test_check_generation_rate_limit_uses_demo_limit_when_no_live_key():

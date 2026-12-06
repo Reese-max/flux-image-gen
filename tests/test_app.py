@@ -76,6 +76,38 @@ class AppRouteTests(unittest.TestCase):
         self.assertEqual(data["imageQuality"]["visualQualityScore"], 100)
         mocked_generate.assert_awaited_once()
 
+    def test_explicit_demo_keeps_generation_local_with_workers_ai_configured(self):
+        settings = Settings(
+            image_provider="demo",
+            cf_account_id="synthetic-account",
+            cf_api_token="synthetic-token",
+            rate_limit_enabled=False,
+            turnstile_required=False,
+            usage_logging_enabled=False,
+        )
+        payload = {"prompt": "a garden flower", "model": "schnell", "size": "custom", "width": 256, "height": 256}
+        with patch("app.main.get_settings", return_value=settings), patch(
+            "app.image_service.WorkersAiProvider.generate", new_callable=AsyncMock
+        ) as mocked_workers:
+            mocked_workers.return_value = self._generation_result()
+            single = self.client.post("/generate", json=payload)
+            batch = self.client.post("/generate/batch", json={**payload, "count": 2})
+
+        self.assertEqual(single.status_code, 200)
+        self.assertEqual(single.json()["provider"], "demo")
+        self.assertEqual(batch.status_code, 200)
+        self.assertEqual([image["provider"] for image in batch.json()["images"]], ["demo", "demo"])
+        mocked_workers.assert_not_awaited()
+
+    def test_explicit_demo_health_identifies_demo_with_workers_ai_configured(self):
+        settings = Settings(image_provider="demo", cf_account_id="synthetic-account", cf_api_token="synthetic-token")
+        with patch("app.main.get_settings", return_value=settings):
+            response = self.client.get("/api/health")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["mode"], "demo")
+        self.assertEqual(response.json()["provider"], "demo")
+
     def test_generate_can_attach_optional_vision_qa_without_blocking_generation(self):
         with patch("app.main.generate_image", new_callable=AsyncMock) as mocked_generate, patch(
             "app.main.maybe_run_vision_qa",

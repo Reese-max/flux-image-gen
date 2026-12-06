@@ -73,6 +73,7 @@ def rate_limit_tier(settings: Settings) -> str:
     provider = settings.image_provider.strip().lower()
     has_live_key = bool(
         settings.nvidia_api_key.strip()
+        or settings.minimax_api_key.strip()
         or (settings.cf_account_id.strip() and settings.cf_api_token.strip())
     )
     if provider == "demo" or not has_live_key:
