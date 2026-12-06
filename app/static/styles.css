@@ -3514,3 +3514,10 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
     white-space: nowrap;
   }
 }
+
+/* Local pass r11: name the selected objects in the bulk-select action. */
+.history-select-label-compact { display: none; }
+@media (max-width: 560px) {
+  .history-select-label-wide { display: none; }
+  .history-select-label-compact { display: inline; }
+}
