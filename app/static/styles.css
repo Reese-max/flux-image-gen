@@ -1532,6 +1532,7 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   border-color: var(--sun-line);
   outline: none;
 }
+.history-card-favorite:not(.is-active) { -webkit-text-stroke: .55px currentColor; }
 .history-card-favorite.is-active {
   color: var(--sun-ink);
   border-color: var(--sun-line);
