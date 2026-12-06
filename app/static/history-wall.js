@@ -1018,6 +1018,15 @@
     parent.appendChild(item);
   }
 
+  function installNarrowHistoryMetaStyle() {
+    var style;
+    if (el('dlNarrowHistoryMetaStyle')) { return; }
+    style = document.createElement('style');
+    style.id = 'dlNarrowHistoryMetaStyle';
+    style.textContent = '@media(max-width:360px){body:has(#panel-history:not([hidden])) .history-meta>span:nth-child(3),body:has(#panel-history:not([hidden])) .history-meta>span:nth-child(4){font-size:13px!important;color:var(--text)!important;font-weight:600!important}}';
+    document.head.appendChild(style);
+  }
+
   function createHistoryCard(record) {
     var card = document.createElement('article');
     var select = document.createElement('input');
@@ -1049,7 +1058,7 @@
     appendMeta(meta, qualityLabel(record));
     appendMeta(meta, toText(record.size) || 'square');
     appendMeta(meta, 'seed ' + String(record.seed || 0));
-    if (record.provider) { appendMeta(meta, toText(record.provider)); }
+    if (record.provider) { appendMeta(meta, '來源 ' + toText(record.provider)); }
     actions.className = 'history-actions';
 
     card.addEventListener('click', function () { openHistoryDetail(record); });
@@ -1391,6 +1400,7 @@
     if (saveTags) {
       saveTags.addEventListener('click', saveHistoryTags);
     }
+    installNarrowHistoryMetaStyle();
     applyHistoryFilters();
   });
   document.addEventListener('keydown', function (event) {
