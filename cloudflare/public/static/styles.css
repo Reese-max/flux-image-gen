@@ -3464,3 +3464,12 @@ body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: c
   justify-content: flex-start;
   justify-self: start;
 }
+.history-batch-bar:has(#clearHistorySelection:disabled) { display: none; }
+.history-filters:not([hidden]) {
+  grid-template-columns: minmax(220px, 1fr) max-content max-content;
+}
+.history-filters #selectVisibleHistory { min-height: 44px; white-space: nowrap; }
+@media (max-width: 760px) {
+  .history-filters:not([hidden]) { grid-template-columns: minmax(0, 1fr) max-content; }
+  .history-filters #selectVisibleHistory { grid-column: 1 / -1; justify-self: start; }
+}
