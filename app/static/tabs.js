@@ -301,16 +301,24 @@
 
   // 歷史分頁的數量徽章：由 history-wall 在每次渲染後呼叫。
   var historyBadge = document.getElementById('historyTabBadge');
+  var historyCount = 0;
   window.setHistoryCount = function (count) {
     if (!historyBadge) { return; }
     var n = parseInt(count, 10);
+    historyCount = n;
     if (n > 0) {
-      historyBadge.textContent = n > 99 ? '99+' : String(n);
+      historyBadge.textContent = (n > 99 ? '99+' : String(n)) + ' 件';
+      historyBadge.parentNode.setAttribute('aria-label', (window.innerWidth <= 620 ? '歷史 ' : '歷史作品 ') + historyBadge.textContent);
       historyBadge.hidden = false;
     } else {
       historyBadge.hidden = true;
+      historyBadge.parentNode.setAttribute('aria-label', '歷史作品');
     }
   };
+
+  window.addEventListener('resize', function () {
+    if (historyBadge && !historyBadge.hidden) { window.setHistoryCount(historyCount); }
+  });
 
   // 初始分頁優先序：URL hash（含 #ideas/#usage 相容路由）> 上次記住的 > 第一個「生成」。
   // 舊版 localStorage 可能存著 'ideas'/'usage'，isKnown 會擋下並回退到生成分頁。

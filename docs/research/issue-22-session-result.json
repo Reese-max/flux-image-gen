@@ -1,0 +1,141 @@
+{
+  "time": "2026-12-01T20:21:52.023Z",
+  "repoSha": "11e9cb828b43ed2ef6b738e35c5cb5124f43cd36",
+  "node": "v26.7.0",
+  "browser": "149.0.7827.55",
+  "initial": {
+    "requests": [
+      {
+        "status": "AVAILABLE",
+        "images": [
+          {
+            "id": "A",
+            "role": "character",
+            "sha256": "02943ca3bfd070e259664a4754093280bc1d4e62603b0da8eff1b8fc08b1411b"
+          },
+          {
+            "id": "B",
+            "role": "composition",
+            "sha256": "ae14a9f129679b439a87da16a2d958df17dc1ad43f02b74bbd947ae876bf4575"
+          }
+        ],
+        "fields": [
+          "prompt",
+          "images",
+          "images"
+        ],
+        "prompt": "參考圖用途：image 0 = 角色參考；image 1 = 構圖參考。 修改幅度：適中。依指令調整，同時維持原圖的整體構圖與氛圍。 Keep the subject in the frame.",
+        "submitted": [
+          "02943ca3bfd070e259664a4754093280bc1d4e62603b0da8eff1b8fc08b1411b",
+          "ae14a9f129679b439a87da16a2d958df17dc1ad43f02b74bbd947ae876bf4575"
+        ]
+      },
+      {
+        "status": "AVAILABLE",
+        "images": [
+          {
+            "id": "A",
+            "role": "character",
+            "sha256": "02943ca3bfd070e259664a4754093280bc1d4e62603b0da8eff1b8fc08b1411b"
+          },
+          {
+            "id": "B",
+            "role": "composition",
+            "sha256": "ae14a9f129679b439a87da16a2d958df17dc1ad43f02b74bbd947ae876bf4575"
+          }
+        ],
+        "fields": [
+          "prompt",
+          "images",
+          "images"
+        ],
+        "prompt": "參考圖用途：image 0 = 角色參考；image 1 = 構圖參考。 修改幅度：適中。依指令調整，同時維持原圖的整體構圖與氛圍。 Keep the subject in the frame.",
+        "submitted": [
+          "02943ca3bfd070e259664a4754093280bc1d4e62603b0da8eff1b8fc08b1411b",
+          "ae14a9f129679b439a87da16a2d958df17dc1ad43f02b74bbd947ae876bf4575"
+        ]
+      }
+    ],
+    "lineage": [
+      {
+        "id": "D",
+        "sourceRecordId": "A",
+        "versionGroupId": "A",
+        "versionNumber": 3
+      },
+      {
+        "id": "C",
+        "sourceRecordId": "A",
+        "versionGroupId": "A",
+        "versionNumber": 2
+      },
+      {
+        "id": "A",
+        "sourceRecordId": "",
+        "versionGroupId": "A",
+        "versionNumber": 1
+      }
+    ],
+    "parentHash": "02943ca3bfd070e259664a4754093280bc1d4e62603b0da8eff1b8fc08b1411b"
+  },
+  "reloaded": {
+    "requests": [
+      {
+        "status": "AVAILABLE",
+        "images": [
+          {
+            "id": "A",
+            "role": "character",
+            "sha256": "02943ca3bfd070e259664a4754093280bc1d4e62603b0da8eff1b8fc08b1411b"
+          },
+          {
+            "id": "B",
+            "role": "composition",
+            "sha256": "ae14a9f129679b439a87da16a2d958df17dc1ad43f02b74bbd947ae876bf4575"
+          }
+        ],
+        "fields": [
+          "prompt",
+          "images",
+          "images"
+        ],
+        "prompt": "參考圖用途：image 0 = 角色參考；image 1 = 構圖參考。 修改幅度：適中。依指令調整，同時維持原圖的整體構圖與氛圍。 Keep the subject in the frame.",
+        "submitted": [
+          "02943ca3bfd070e259664a4754093280bc1d4e62603b0da8eff1b8fc08b1411b",
+          "ae14a9f129679b439a87da16a2d958df17dc1ad43f02b74bbd947ae876bf4575"
+        ]
+      }
+    ],
+    "lineage": [
+      {
+        "id": "D",
+        "sourceRecordId": "A",
+        "versionGroupId": "A",
+        "versionNumber": 3
+      },
+      {
+        "id": "C",
+        "sourceRecordId": "A",
+        "versionGroupId": "A",
+        "versionNumber": 2
+      },
+      {
+        "id": "A",
+        "sourceRecordId": "",
+        "versionGroupId": "A",
+        "versionNumber": 1
+      }
+    ],
+    "parentHash": "02943ca3bfd070e259664a4754093280bc1d4e62603b0da8eff1b8fc08b1411b",
+    "stale": {
+      "status": "STALE_REFERENCE"
+    },
+    "missing": {
+      "status": "MISSING_REFERENCE"
+    },
+    "removed": true,
+    "historyCount": 3
+  },
+  "blockedRequests": 0,
+  "providerCalls": 0
+}

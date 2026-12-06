@@ -1,0 +1,644 @@
+{
+  "startedAt": "2026-12-01T20:46:02.971Z",
+  "repoSha": "11e9cb828b43ed2ef6b738e35c5cb5124f43cd36",
+  "node": "v26.7.0",
+  "providerCalls": 0,
+  "mockBindingCalls": 9,
+  "mockUsageEvents": [
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.000Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 7,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.004Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 3,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.007Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 2,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.026Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 2,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.030Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 3,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.032Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 2,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.049Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 2,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.053Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 1,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    },
+    {
+      "event": "usage_event",
+      "usage": {
+        "date": "2026-12-01",
+        "checkedAt": "2026-12-01T20:46:03.055Z",
+        "route": "edit",
+        "outcome": "success",
+        "statusCode": 200,
+        "errorCode": "",
+        "provider": "workers-ai",
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "imageCount": 1,
+        "durationMs": 2,
+        "estimatedCostUsd": 0.003,
+        "attempt": 1,
+        "batchIndex": ""
+      }
+    }
+  ],
+  "runs": [
+    {
+      "id": "recolor",
+      "arm": "A",
+      "time": "2026-12-01T20:46:03.001Z",
+      "roi": [
+        24,
+        49,
+        28,
+        30
+      ],
+      "sourceSha256": "936cd8c625788d9dc676f153d30244e31e05210141665ad4ae713fd1f56f1b23",
+      "markupSha256": "f8b28ac3261813cb804870401b4e72382d760966ac5275843ae9f2f3e9440d5c",
+      "http": {
+        "status": 200,
+        "method": "POST",
+        "mime": "multipart/form-data",
+        "fields": [
+          "prompt",
+          "images"
+        ]
+      },
+      "capture": {
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "parts": [
+          {
+            "name": "prompt",
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Recolor only the leftmost blue tile to orange. Preserve everything else."
+          },
+          {
+            "name": "input_image_0",
+            "filename": "input_image_0.png",
+            "mime": "image/png",
+            "bytes": 482,
+            "sha256": "936cd8c625788d9dc676f153d30244e31e05210141665ad4ae713fd1f56f1b23"
+          }
+        ]
+      },
+      "evidence": {
+        "output": "mock passthrough",
+        "targetCompliance": null,
+        "nonTargetPreservation": null,
+        "retries": null,
+        "latencyMs": null,
+        "usage": null,
+        "cost": null
+      }
+    },
+    {
+      "id": "recolor",
+      "arm": "B",
+      "time": "2026-12-01T20:46:03.005Z",
+      "roi": [
+        24,
+        49,
+        28,
+        30
+      ],
+      "sourceSha256": "936cd8c625788d9dc676f153d30244e31e05210141665ad4ae713fd1f56f1b23",
+      "markupSha256": "f8b28ac3261813cb804870401b4e72382d760966ac5275843ae9f2f3e9440d5c",
+      "http": {
+        "status": 200,
+        "method": "POST",
+        "mime": "multipart/form-data",
+        "fields": [
+          "prompt",
+          "images",
+          "images"
+        ]
+      },
+      "capture": {
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "parts": [
+          {
+            "name": "prompt",
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Recolor only the leftmost blue tile to orange. Preserve everything else."
+          },
+          {
+            "name": "input_image_0",
+            "filename": "input_image_0.png",
+            "mime": "image/png",
+            "bytes": 482,
+            "sha256": "936cd8c625788d9dc676f153d30244e31e05210141665ad4ae713fd1f56f1b23"
+          },
+          {
+            "name": "input_image_1",
+            "filename": "input_image_1.png",
+            "mime": "image/png",
+            "bytes": 585,
+            "sha256": "f8b28ac3261813cb804870401b4e72382d760966ac5275843ae9f2f3e9440d5c"
+          }
+        ]
+      },
+      "evidence": {
+        "output": "mock passthrough",
+        "targetCompliance": null,
+        "nonTargetPreservation": null,
+        "retries": null,
+        "latencyMs": null,
+        "usage": null,
+        "cost": null
+      }
+    },
+    {
+      "id": "recolor",
+      "arm": "C",
+      "time": "2026-12-01T20:46:03.008Z",
+      "roi": [
+        24,
+        49,
+        28,
+        30
+      ],
+      "sourceSha256": "936cd8c625788d9dc676f153d30244e31e05210141665ad4ae713fd1f56f1b23",
+      "markupSha256": "f8b28ac3261813cb804870401b4e72382d760966ac5275843ae9f2f3e9440d5c",
+      "http": {
+        "status": 200,
+        "method": "POST",
+        "mime": "multipart/form-data",
+        "fields": [
+          "prompt",
+          "images",
+          "images"
+        ]
+      },
+      "capture": {
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "parts": [
+          {
+            "name": "prompt",
+            "value": "參考圖用途：image 0 = 構圖參考；image 1 = 風格參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Recolor only the leftmost blue tile to orange. Preserve everything else."
+          },
+          {
+            "name": "input_image_0",
+            "filename": "input_image_0.png",
+            "mime": "image/png",
+            "bytes": 482,
+            "sha256": "936cd8c625788d9dc676f153d30244e31e05210141665ad4ae713fd1f56f1b23"
+          },
+          {
+            "name": "input_image_1",
+            "filename": "input_image_1.png",
+            "mime": "image/png",
+            "bytes": 585,
+            "sha256": "f8b28ac3261813cb804870401b4e72382d760966ac5275843ae9f2f3e9440d5c"
+          }
+        ]
+      },
+      "evidence": {
+        "output": "mock passthrough",
+        "targetCompliance": null,
+        "nonTargetPreservation": null,
+        "retries": null,
+        "latencyMs": null,
+        "usage": null,
+        "cost": null
+      }
+    },
+    {
+      "id": "move",
+      "arm": "A",
+      "time": "2026-12-01T20:46:03.027Z",
+      "roi": [
+        80,
+        31,
+        28,
+        70
+      ],
+      "sourceSha256": "349a37f2a9ccd7f215b1173dae64573ab2b8e61aebb2e9ada55e0deb0151ca06",
+      "markupSha256": "9d131aebdb40858c1792a1741dac801cd2b1b61b629d4931164e3bb65cf5edd0",
+      "http": {
+        "status": 200,
+        "method": "POST",
+        "mime": "multipart/form-data",
+        "fields": [
+          "prompt",
+          "images"
+        ]
+      },
+      "capture": {
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "parts": [
+          {
+            "name": "prompt",
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Move only the middle red tile straight up by 40 pixels. Preserve everything else."
+          },
+          {
+            "name": "input_image_0",
+            "filename": "input_image_0.png",
+            "mime": "image/png",
+            "bytes": 493,
+            "sha256": "349a37f2a9ccd7f215b1173dae64573ab2b8e61aebb2e9ada55e0deb0151ca06"
+          }
+        ]
+      },
+      "evidence": {
+        "output": "mock passthrough",
+        "targetCompliance": null,
+        "nonTargetPreservation": null,
+        "retries": null,
+        "latencyMs": null,
+        "usage": null,
+        "cost": null
+      }
+    },
+    {
+      "id": "move",
+      "arm": "B",
+      "time": "2026-12-01T20:46:03.030Z",
+      "roi": [
+        80,
+        31,
+        28,
+        70
+      ],
+      "sourceSha256": "349a37f2a9ccd7f215b1173dae64573ab2b8e61aebb2e9ada55e0deb0151ca06",
+      "markupSha256": "9d131aebdb40858c1792a1741dac801cd2b1b61b629d4931164e3bb65cf5edd0",
+      "http": {
+        "status": 200,
+        "method": "POST",
+        "mime": "multipart/form-data",
+        "fields": [
+          "prompt",
+          "images",
+          "images"
+        ]
+      },
+      "capture": {
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "parts": [
+          {
+            "name": "prompt",
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Move only the middle red tile straight up by 40 pixels. Preserve everything else."
+          },
+          {
+            "name": "input_image_0",
+            "filename": "input_image_0.png",
+            "mime": "image/png",
+            "bytes": 493,
+            "sha256": "349a37f2a9ccd7f215b1173dae64573ab2b8e61aebb2e9ada55e0deb0151ca06"
+          },
+          {
+            "name": "input_image_1",
+            "filename": "input_image_1.png",
+            "mime": "image/png",
+            "bytes": 521,
+            "sha256": "9d131aebdb40858c1792a1741dac801cd2b1b61b629d4931164e3bb65cf5edd0"
+          }
+        ]
+      },
+      "evidence": {
+        "output": "mock passthrough",
+        "targetCompliance": null,
+        "nonTargetPreservation": null,
+        "retries": null,
+        "latencyMs": null,
+        "usage": null,
+        "cost": null
+      }
+    },
+    {
+      "id": "move",
+      "arm": "C",
+      "time": "2026-12-01T20:46:03.032Z",
+      "roi": [
+        80,
+        31,
+        28,
+        70
+      ],
+      "sourceSha256": "349a37f2a9ccd7f215b1173dae64573ab2b8e61aebb2e9ada55e0deb0151ca06",
+      "markupSha256": "9d131aebdb40858c1792a1741dac801cd2b1b61b629d4931164e3bb65cf5edd0",
+      "http": {
+        "status": 200,
+        "method": "POST",
+        "mime": "multipart/form-data",
+        "fields": [
+          "prompt",
+          "images",
+          "images"
+        ]
+      },
+      "capture": {
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "parts": [
+          {
+            "name": "prompt",
+            "value": "參考圖用途：image 0 = 構圖參考；image 1 = 風格參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Move only the middle red tile straight up by 40 pixels. Preserve everything else."
+          },
+          {
+            "name": "input_image_0",
+            "filename": "input_image_0.png",
+            "mime": "image/png",
+            "bytes": 493,
+            "sha256": "349a37f2a9ccd7f215b1173dae64573ab2b8e61aebb2e9ada55e0deb0151ca06"
+          },
+          {
+            "name": "input_image_1",
+            "filename": "input_image_1.png",
+            "mime": "image/png",
+            "bytes": 521,
+            "sha256": "9d131aebdb40858c1792a1741dac801cd2b1b61b629d4931164e3bb65cf5edd0"
+          }
+        ]
+      },
+      "evidence": {
+        "output": "mock passthrough",
+        "targetCompliance": null,
+        "nonTargetPreservation": null,
+        "retries": null,
+        "latencyMs": null,
+        "usage": null,
+        "cost": null
+      }
+    },
+    {
+      "id": "local",
+      "arm": "A",
+      "time": "2026-12-01T20:46:03.050Z",
+      "roi": [
+        104,
+        67,
+        39,
+        34
+      ],
+      "sourceSha256": "508bc8a2ef147c507792d73e4ab907bc197a2bdca99d830ce4f6a06c4b29d568",
+      "markupSha256": "d9f2bc19d0303ba036d50680f023f23e1df0436a015dca6330f66f0efc185b9b",
+      "http": {
+        "status": 200,
+        "method": "POST",
+        "mime": "multipart/form-data",
+        "fields": [
+          "prompt",
+          "images"
+        ]
+      },
+      "capture": {
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "parts": [
+          {
+            "name": "prompt",
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Change only the lower-right cyan label on the blue panel to green. Preserve everything else."
+          },
+          {
+            "name": "input_image_0",
+            "filename": "input_image_0.png",
+            "mime": "image/png",
+            "bytes": 603,
+            "sha256": "508bc8a2ef147c507792d73e4ab907bc197a2bdca99d830ce4f6a06c4b29d568"
+          }
+        ]
+      },
+      "evidence": {
+        "output": "mock passthrough",
+        "targetCompliance": null,
+        "nonTargetPreservation": null,
+        "retries": null,
+        "latencyMs": null,
+        "usage": null,
+        "cost": null
+      }
+    },
+    {
+      "id": "local",
+      "arm": "B",
+      "time": "2026-12-01T20:46:03.053Z",
+      "roi": [
+        104,
+        67,
+        39,
+        34
+      ],
+      "sourceSha256": "508bc8a2ef147c507792d73e4ab907bc197a2bdca99d830ce4f6a06c4b29d568",
+      "markupSha256": "d9f2bc19d0303ba036d50680f023f23e1df0436a015dca6330f66f0efc185b9b",
+      "http": {
+        "status": 200,
+        "method": "POST",
+        "mime": "multipart/form-data",
+        "fields": [
+          "prompt",
+          "images",
+          "images"
+        ]
+      },
+      "capture": {
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "parts": [
+          {
+            "name": "prompt",
+            "value": "參考圖用途：image 0 = 構圖參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Change only the lower-right cyan label on the blue panel to green. Preserve everything else."
+          },
+          {
+            "name": "input_image_0",
+            "filename": "input_image_0.png",
+            "mime": "image/png",
+            "bytes": 603,
+            "sha256": "508bc8a2ef147c507792d73e4ab907bc197a2bdca99d830ce4f6a06c4b29d568"
+          },
+          {
+            "name": "input_image_1",
+            "filename": "input_image_1.png",
+            "mime": "image/png",
+            "bytes": 606,
+            "sha256": "d9f2bc19d0303ba036d50680f023f23e1df0436a015dca6330f66f0efc185b9b"
+          }
+        ]
+      },
+      "evidence": {
+        "output": "mock passthrough",
+        "targetCompliance": null,
+        "nonTargetPreservation": null,
+        "retries": null,
+        "latencyMs": null,
+        "usage": null,
+        "cost": null
+      }
+    },
+    {
+      "id": "local",
+      "arm": "C",
+      "time": "2026-12-01T20:46:03.055Z",
+      "roi": [
+        104,
+        67,
+        39,
+        34
+      ],
+      "sourceSha256": "508bc8a2ef147c507792d73e4ab907bc197a2bdca99d830ce4f6a06c4b29d568",
+      "markupSha256": "d9f2bc19d0303ba036d50680f023f23e1df0436a015dca6330f66f0efc185b9b",
+      "http": {
+        "status": 200,
+        "method": "POST",
+        "mime": "multipart/form-data",
+        "fields": [
+          "prompt",
+          "images",
+          "images"
+        ]
+      },
+      "capture": {
+        "model": "@cf/black-forest-labs/flux-2-klein-4b",
+        "parts": [
+          {
+            "name": "prompt",
+            "value": "參考圖用途：image 0 = 構圖參考；image 1 = 風格參考。 修改幅度：微調。只改動指令指定的部分，其餘構圖、色調與細節維持原樣。 務必保留：原本的構圖與主體位置、原本的主要配色。 Change only the lower-right cyan label on the blue panel to green. Preserve everything else."
+          },
+          {
+            "name": "input_image_0",
+            "filename": "input_image_0.png",
+            "mime": "image/png",
+            "bytes": 603,
+            "sha256": "508bc8a2ef147c507792d73e4ab907bc197a2bdca99d830ce4f6a06c4b29d568"
+          },
+          {
+            "name": "input_image_1",
+            "filename": "input_image_1.png",
+            "mime": "image/png",
+            "bytes": 606,
+            "sha256": "d9f2bc19d0303ba036d50680f023f23e1df0436a015dca6330f66f0efc185b9b"
+          }
+        ]
+      },
+      "evidence": {
+        "output": "mock passthrough",
+        "targetCompliance": null,
+        "nonTargetPreservation": null,
+        "retries": null,
+        "latencyMs": null,
+        "usage": null,
+        "cost": null
+      }
+    }
+  ]
+}
