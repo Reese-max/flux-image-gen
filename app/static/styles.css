@@ -3566,7 +3566,7 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
     border-color: var(--line);
     background: var(--bg);
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
   }
 }
