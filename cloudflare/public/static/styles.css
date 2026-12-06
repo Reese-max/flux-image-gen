@@ -3386,11 +3386,11 @@ body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: c
 .history-batch-actions .btn { min-height: 40px; padding-inline: 12px; }
 .history-grid {
   grid-column: 1 / -1;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 292px));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 308px));
   justify-content: center;
   gap: clamp(12px, 1vw, 16px);
   width: 100%;
-  max-width: 1240px;
+  max-width: 1280px;
   margin-inline: auto;
 }
 .history-card { border-radius: 14px; box-shadow: none; }
