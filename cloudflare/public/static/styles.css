@@ -3400,6 +3400,7 @@ body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: c
 .history-body { gap: 8px; padding: 14px; }
 .history-prompt { font-size: 15px; line-height: 1.45; -webkit-line-clamp: 3; line-clamp: 3; }
 .history-meta { gap: 4px 8px; font-size: 12px; line-height: 1.5; }
+.history-meta > span:nth-child(2)::before { content: "·"; margin-right: 8px; color: var(--line-2); }
 .history-card .history-actions { align-items: center; gap: 8px; margin-top: 2px; }
 .history-card .history-actions .btn:first-child { min-height: 44px; }
 .history-card .history-actions .btn:last-child {
