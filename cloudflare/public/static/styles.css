@@ -3477,3 +3477,12 @@ body:has(#panel-history:not([hidden])) .topbar > .topbar-actions { align-self: c
 .history-title-line { display: flex; align-items: center; gap: 12px; }
 .history-title-line #selectVisibleHistory { flex: 0 0 auto; min-height: 44px; margin-left: auto; white-space: nowrap; }
 body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
+
+/* Local pass r8: reclaim the duplicate mobile inset around the history wall. */
+@media (max-width: 760px) {
+  body:has(#panel-history:not([hidden])) .history-wall {
+    width: calc(100% + 8vw);
+    margin-inline: -4vw;
+    padding-inline: 16px;
+  }
+}
