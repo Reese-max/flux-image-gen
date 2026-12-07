@@ -3940,3 +3940,17 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
   #resultActions > details > summary { gap: 6px; }
   #resultActions > details > summary > span:first-child { font-size: 20px; line-height: 1; }
 }
+
+/* Full redesign r4: make the prompt label the workspace heading and place save guidance after result actions. */
+.workspace-panel-head { min-height: 48px; padding: 8px 12px 0 16px; border-bottom: 0; background: var(--surface); }
+.workspace-prompt-label { margin: 0; font-size: 15px; font-weight: 700; }
+.generation-controls .composer { padding-top: 8px; }
+.result-mobile-save-note { display: none; }
+@media (max-width: 720px) {
+  .workspace-panel-head { min-height: 40px; padding: 8px 14px 0; }
+  .workspace-prompt-label { font-size: 15px; }
+  .generation-controls .composer { padding-top: 6px; }
+  .generation-controls textarea { min-height: 100px; }
+  .mobile-save-hint { display: none !important; }
+  #resultActions:not([hidden]) + .result-mobile-save-note { display: block; margin: 0; padding: 6px 12px 10px; color: var(--muted); font-size: 12px; line-height: 1.4; text-align: center; }
+}
