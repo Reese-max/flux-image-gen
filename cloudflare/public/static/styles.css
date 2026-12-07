@@ -3859,6 +3859,45 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
   .topbar > .studio-intro .title { font-size: 20px; }
 }
 
+/* Local pass r15: give the complete mobile provider status its own line below navigation. */
+@media (max-width: 760px) {
+  body:has(#panel-generate:not([hidden])) .topbar {
+    grid-template-rows: auto auto auto auto;
+  }
+  body:has(#panel-generate:not([hidden])) .topbar > .topbar-actions {
+    display: contents;
+  }
+  body:has(#panel-generate:not([hidden])) .topbar > .topbar-actions .topbar-help {
+    grid-column: 2;
+    grid-row: 1;
+    display: inline-flex;
+  }
+  body:has(#panel-generate:not([hidden])) .topbar > .topbar-actions .pill {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    flex: 0 1 auto;
+    justify-self: start;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    overflow: visible;
+    font-size: 12px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  body:has(#panel-generate:not([hidden])) .topbar > .topbar-actions .pill span:last-child {
+    min-width: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Local pass r13: bring the desktop inspiration entry closer to the image workspace. */
+@media (min-width: 981px) {
+  .generation-preview .stage { max-height: 400px; }
+}
+
 /* Local pass r19: treat the version badge as neutral metadata beside the active tab. */
 body:has(#panel-history:not([hidden])) .topbar .brand .badge {
   color: var(--muted);
@@ -3986,4 +4025,64 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* r5: keep the empty-canvas teaching steps readable without button-like capsules. */
+.canvas-empty-hints li {
+  min-height: 28px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.canvas-empty-hints li::before {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+}
+@media (max-width: 760px) {
+  .generation-preview .stage:has(.canvas-empty) { min-height: 220px; }
+  .canvas-empty { gap: 6px; padding: 12px 14px; }
+  .canvas-empty-mark { width: 32px; height: 32px; }
+  .canvas-empty-hints {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .canvas-empty-hints li {
+    min-height: 26px;
+    justify-content: center;
+    gap: 4px;
+    padding: 1px 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .canvas-empty-hints li::before { width: 18px; height: 18px; font-size: 10px; }
+}
+/* r10: reduce the mobile prompt panel height so the empty-canvas explanation clears the fixed generate bar. */
+@media (max-width: 430px) {
+  .generation-controls .composer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 4px 10px 6px;
+  }
+  .generation-controls .prompt-tool { display: contents; }
+  .generation-controls #plainPrompt { grid-column: 1 / -1; min-height: 100px; }
+  .generation-controls .composer-options { grid-column: 1 / -1; }
+  .generation-controls .prompt-controls { display: contents; }
+  .generation-controls #completePrompt { grid-column: 1; align-self: start; min-height: 48px; }
+  .generation-controls #go { display: none; }
+  .generation-controls #advancedSettings { grid-column: 2; align-self: start; min-width: 0; margin: 0; }
+  .generation-controls #advancedSettings > summary { display: flex; min-height: 48px; height: auto; align-items: center; padding: 6px 10px; }
+  .generation-controls #transformStatus,
+  .generation-controls #status { grid-column: 1 / -1; }
+}
+@media (max-width: 430px) {
+  .generation-controls #advancedSettings:not([open]) { padding: 4px 8px; }
+  .generation-controls #advancedSettings > summary { gap: 4px; padding: 4px; }
+  .generation-controls #advancedSettings .advanced-summary-copy > span { font-size: 13px; white-space: nowrap; }
+  .generation-controls #advancedSettings .advanced-summary-copy small { font-size: 11px; line-height: 1.2; }
 }
