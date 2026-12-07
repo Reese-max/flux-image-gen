@@ -38,13 +38,6 @@
   </script>
 </head>
 <body>
-  <div class="aurora" aria-hidden="true">
-    <span class="blob blob-a"></span>
-    <span class="blob blob-b"></span>
-    <span class="blob blob-c"></span>
-    <span class="grain"></span>
-  </div>
-
   <main class="shell">
     <div id="oldbrowser" class="oldbrowser" role="alert" aria-hidden="true" hidden>⚠️ 偵測到你的瀏覽器較舊，部分功能可能無法運作。建議改用最新版 Chrome、Edge、Firefox 或 Safari。</div>
 
@@ -54,12 +47,15 @@
         <span class="brand-name">Fluxi</span>
         <span class="badge">v1.4.0</span>
       </div>
-      <header class="hero">
-        <p class="eyebrow">打中文就出圖 · 免學提示詞 · 適合簡報和社群</p>
-        <h1 class="title">一句中文，<br>生成可用圖片。</h1>
-        <p class="lede">Fluxi 會把你的中文描述，整理成適合簡報、社群、產品與角色的圖片。</p>
-        <button id="openTutorial" class="mini-btn help-btn" type="button" aria-label="開啟快速教學">？教學</button>
-      </header>
+      <section class="hero studio-intro" aria-labelledby="studioTitle">
+        <p class="eyebrow">中文圖片創作</p>
+        <div class="studio-intro-copy">
+          <h1 class="title" id="studioTitle">一句中文，生成可用圖片。</h1>
+          <p class="lede">寫下畫面，Fluxi 會整理描述並呈現在生成畫布。</p>
+          <span class="visually-hidden">打中文就出圖 · 免學提示詞 · 適合簡報和社群</span>
+        </div>
+        <button id="openTutorial" class="mini-btn help-btn" type="button" aria-label="開啟快速教學">快速教學</button>
+      </section>
       <nav class="tabs" role="tablist" aria-label="功能分頁">
         <button class="tab is-active" id="tab-generate" role="tab" type="button" aria-label="生成圖片" aria-selected="true" aria-controls="panel-generate" data-tab="generate">
           <span class="tab-ico" aria-hidden="true">✦</span><span class="tab-label">生成圖片</span><span class="tab-mobile-label" aria-hidden="true">生成</span>
@@ -95,10 +91,7 @@
     <div class="generation-workspace" id="generationWorkspace">
       <aside class="generation-controls glass" id="generationControls" aria-label="生成設定面板">
         <div class="workspace-panel-head">
-          <div class="workspace-panel-title">
-            <span class="section-kicker">創作控制台</span>
-            <strong>生成設定</strong>
-          </div>
+          <label class="final-prompt-label workspace-prompt-label" for="plainPrompt">寫下你想呈現的畫面</label>
           <button id="toggleGenerationControls" class="workspace-icon-btn" type="button" aria-label="收合生成設定面板" aria-expanded="true" aria-controls="generationControlsBody" title="收合生成設定">
             <span class="workspace-chevron" aria-hidden="true"></span>
           </button>
@@ -106,11 +99,6 @@
         <div class="generation-controls-body" id="generationControlsBody">
     <section class="composer" aria-label="圖片描述">
       <div class="prompt-tool product-first" aria-label="中文圖片創作">
-        <div class="section-heading">
-          <h2>描述你想呈現的畫面</h2>
-          <p>適合簡報插圖、社群圖、產品概念圖、角色設定與靈感草稿。</p>
-        </div>
-        <label class="final-prompt-label" for="plainPrompt">圖片描述</label>
         <p id="plainPromptHelp" class="visually-hidden">必填。請用中文描述主體、場景、風格或用途；按生成圖片後系統會自動整理好再出圖。</p>
         <textarea id="plainPrompt" rows="2" maxlength="2000" aria-describedby="plainPromptHelp status" aria-required="true" placeholder="例如：一隻柴犬在月球吃拉麵，適合放在 PPT 封面，風格可愛但不要太像 AI"></textarea>
         <!-- 緊湊選項列：風格與用途保持在首屏，張數與尺寸留在進階設定。 -->
@@ -295,11 +283,10 @@
       <section class="generation-preview glass" id="generationPreview" aria-label="圖片預覽工作區">
         <div class="result-heading" id="resultHeading">
           <div>
-            <span class="section-kicker">預覽畫布</span>
+            <span class="section-kicker">作品</span>
             <h2>生成畫布</h2>
           </div>
           <div class="canvas-heading-tools">
-            <span class="canvas-preset-chip" id="canvasPresetChip">1024 × 1024</span>
             <div class="canvas-zoom-controls" role="group" aria-label="畫布縮放">
               <button id="canvasZoomOut" class="canvas-zoom-btn" type="button" aria-label="縮小畫布" title="縮小（−）">−</button>
               <button id="canvasZoomValue" class="canvas-zoom-value" type="button" aria-label="重設畫布縮放" title="重設為 100%">100%</button>
@@ -313,36 +300,43 @@
         </div>
         <section class="stage" id="stage" role="region" aria-label="生成結果，可使用滑鼠滾輪縮放、拖曳平移，或鍵盤加減號縮放" aria-live="polite" aria-busy="false" tabindex="0">
           <div class="canvas-empty">
-            <span class="canvas-empty-mark" aria-hidden="true">✦</span>
-            <strong>準備好開始創作</strong>
-            <p>輸入中文描述後，生成結果會顯示在這個畫布。</p>
-            <div class="canvas-empty-hints" aria-hidden="true">
-              <span>描述主體</span><i>＋</i><span>指定風格</span><i>＋</i><span>選擇用途</span>
-            </div>
+            <span class="canvas-empty-mark" aria-hidden="true">✳</span>
+            <span class="canvas-empty-kicker">作品會出現在這裡</span>
+            <strong>先寫下一個畫面</strong>
+            <p>從主體或場景開始，再選擇風格與用途。</p>
+            <ol class="canvas-empty-hints" aria-label="創作順序">
+              <li>描述主體</li><li>挑選風格</li><li>設定用途</li>
+            </ol>
+            <a class="canvas-empty-link" href="#ideasSection">或從靈感範例開始</a>
           </div>
         </section>
-
-        <div class="canvas-statusbar" id="canvasStatusbar" aria-label="目前畫布設定">
-          <span class="canvas-state"><i aria-hidden="true"></i><b id="canvasStateMeta">待命</b></span>
-          <span id="canvasModelMeta">平衡</span>
-          <span id="canvasSizeMeta">1024 × 1024</span>
-          <span id="canvasSeedMeta">Seed 自動</span>
-          <span class="canvas-status-spacer"></span>
-          <span class="canvas-interaction-hint">滾輪縮放 · 拖曳平移 · 0 重設</span>
-          <span class="canvas-status-shortcut">Ctrl / ⌘ + Enter 整理提示詞</span>
-        </div>
 
         <div id="resultActions" class="result-actions" aria-label="生成結果操作" hidden>
           <a id="dl" class="btn primary is-disabled" aria-disabled="true" download="flux.png" hidden>下載圖片</a>
           <button id="regenerate" class="btn secondary" type="button" aria-label="再生一張圖片">再生一張</button>
           <button id="useComposition" class="btn secondary" type="button" aria-label="以目前圖片的構圖再變化">以這張構圖再變化</button>
           <details id="resultMoreActions" class="result-more-actions">
-            <summary class="btn secondary">更多操作</summary>
+            <summary class="btn secondary"><span aria-hidden="true">⋯</span><span>更多操作</span></summary>
             <div class="result-more-actions-body">
               <button id="copySettings" class="btn secondary" type="button" aria-label="複製目前生成設定">複製這組設定</button>
               <button id="copyPrompt" class="btn secondary" type="button">複製提示詞</button>
             </div>
           </details>
+        </div>
+
+        <p class="result-mobile-save-note">可長按圖片保存；多張結果可左右滑動。</p>
+        <div class="canvas-statusbar" id="canvasStatusbar" aria-label="目前畫布設定">
+          <div class="canvas-status-meta" aria-label="生成狀態與設定">
+            <span class="canvas-state"><i aria-hidden="true"></i><b id="canvasStateMeta">待命</b></span>
+            <span id="canvasModelMeta">平衡</span>
+            <span id="canvasSizeMeta">1024 × 1024</span>
+            <span id="canvasPresetChip" hidden aria-hidden="true"></span>
+            <span id="canvasSeedMeta">Seed 自動</span>
+          </div>
+          <div class="canvas-status-tools" aria-label="畫布操作提示">
+            <span class="canvas-interaction-hint">滾輪縮放 · 拖曳平移 · 0 重設</span>
+            <span class="canvas-status-shortcut">Ctrl / ⌘ + Enter 整理提示詞</span>
+          </div>
         </div>
       </section>
 
@@ -350,7 +344,7 @@
 
     <!-- 靈感 section：原「靈感」分頁內容併入生成分頁（#ideas hash 會捲動到這裡；元素 id 全部保留） -->
     <section class="ideas" id="ideasSection" aria-label="提示詞靈感">
-      <div class="ideas-title">✦ 幫我想梗<span class="hint">（點一下只帶入描述，不會自動消耗額度）</span></div>
+      <div class="ideas-title">從靈感開始<span class="hint">點選只會帶入描述，不會開始生成</span></div>
       <div class="idea-grid">
         <button class="idea" type="button" data-plain="一幅寧靜的中國水墨山水畫，雲霧繚繞的山巒，留白極簡，優雅淡雅" data-prompt="a serene traditional Chinese ink painting of misty mountains, minimalist, elegant"><img class="idea-thumb" width="1024" height="1024" data-src="/static/examples/idea-ink.webp" alt="" loading="lazy" decoding="async"><span class="lbl">水墨山水</span></button>
         <button class="idea" type="button" data-plain="未來感的台北夜市，霓虹燈光，賽博龐克風格，雨後地面倒影，電影感" data-prompt="a futuristic Taipei night market, neon lights, cyberpunk, rain reflections, cinematic"><img class="idea-thumb" width="1024" height="1024" data-src="/static/examples/idea-cyber-market.webp" alt="" loading="lazy" decoding="async"><span class="lbl">賽博夜市</span></button>
@@ -365,7 +359,7 @@
       <div class="section-heading compact">
         <span class="section-kicker">範例 Gallery</span>
         <h2>看看 Fluxi 可以做什麼</h2>
-        <p>點「套用範例」只會把中文描述、風格與尺寸帶入輸入框，不會直接消耗生成額度。</p>
+        <p aria-label="點一下只帶入描述，不會自動消耗額度；套用範例會帶入風格與尺寸，不會直接消耗生成額度。">套用範例會帶入風格與尺寸，不會直接消耗生成額度。</p>
       </div>
       <div class="example-grid">
         <article class="example-card" data-example-prompt="一張適合簡報封面的插圖：台灣中小企業用 AI 自動整理資料，畫面乾淨、明亮、帶一點未來感，留白可放標題" data-example-style="cinematic" data-example-use-case="ppt" data-example-size="landscape">
@@ -998,3 +992,9 @@
   <script src="/static/prompt-pack.js"></script>
 </body>
 </html>
+
+
+
+
+
+
