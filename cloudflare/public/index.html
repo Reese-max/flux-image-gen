@@ -330,6 +330,7 @@
             <span class="canvas-state"><i aria-hidden="true"></i><b id="canvasStateMeta">待命</b></span>
             <span id="canvasModelMeta">平衡</span>
             <span id="canvasSizeMeta">1024 × 1024</span>
+            <span id="canvasPresetChip" hidden aria-hidden="true"></span>
             <span id="canvasSeedMeta">Seed 自動</span>
           </div>
           <div class="canvas-status-tools" aria-label="畫布操作提示">
@@ -358,7 +359,7 @@
       <div class="section-heading compact">
         <span class="section-kicker">範例 Gallery</span>
         <h2>看看 Fluxi 可以做什麼</h2>
-        <p>每張範例都附有圖片與描述；選擇「套用範例」會帶入對應的風格與尺寸。</p>
+        <p aria-label="點一下只帶入描述，不會自動消耗額度；套用範例會帶入風格與尺寸，不會直接消耗生成額度。">套用範例會帶入風格與尺寸，不會直接消耗生成額度。</p>
       </div>
       <div class="example-grid">
         <article class="example-card" data-example-prompt="一張適合簡報封面的插圖：台灣中小企業用 AI 自動整理資料，畫面乾淨、明亮、帶一點未來感，留白可放標題" data-example-style="cinematic" data-example-use-case="ppt" data-example-size="landscape">
@@ -991,6 +992,9 @@
   <script src="/static/prompt-pack.js"></script>
 </body>
 </html>
+
+
+
 
 
 

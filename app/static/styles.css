@@ -3979,3 +3979,12 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
   .idea-grid { display: flex; grid-template-columns: none; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 0 2px 10px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
   .idea-grid .idea { flex: 0 0 96px; min-width: 96px; padding: 6px; scroll-snap-align: start; }
 }
+
+/* Respect reduced-motion preferences after the shared interaction timing rules. */
+@media (prefers-reduced-motion: reduce) {
+  .tab, .btn, .workspace-icon-btn, .preview-view-btn, .idea, .example-card, .canvas-zoom-btn {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
