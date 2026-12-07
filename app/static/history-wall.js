@@ -1154,13 +1154,39 @@
     document.head.appendChild(style);
   }
 
+  function installHistoryDateMetaStyle() {
+    var style;
+    if (!document.head || el('dlHistoryDateMetaStyle')) { return; }
+    style = document.createElement('style');
+    style.id = 'dlHistoryDateMetaStyle';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-date{display:block;margin:0 0 5px;color:var(--text);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) .history-meta{display:flex!important;flex-wrap:wrap;gap:3px 8px!important}body:has(#panel-history:not([hidden])) .history-meta>span{font-size:12px!important;color:var(--muted)!important}body:has(#panel-history:not([hidden])) .history-meta>span:nth-child(2){font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--text)!important}body:has(#panel-history:not([hidden])) #historyGrid .history-meta>span:nth-child(3){white-space:nowrap;font-size:12px!important;color:var(--muted)!important;font-weight:400!important}';
+    document.head.appendChild(style);
+  }
+
+  function historySizeLabel(value) {
+    switch (toText(value)) {
+      case 'landscape': return '橫向';
+      case 'portrait': return '直向';
+      default: return '方形';
+    }
+  }
+
+  function historyDateTimeLabel(value) {
+    var date = new Date(toText(value));
+    if (isNaN(date.getTime())) { return '時間未記錄'; }
+    return new Intl.DateTimeFormat('zh-TW', {
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).format(date);
+  }
+
   function installHistoryActionAlignmentStyle() {
     var style;
     if (!document.head) { return; }  // DOM-less test doubles have no <head>
     if (el('dlHistoryActionAlignmentStyle')) { return; }
     style = document.createElement('style');
     style.id = 'dlHistoryActionAlignmentStyle';
-    style.textContent = 'body:has(#panel-history:not([hidden])) .history-card .history-actions{margin-top:auto!important}body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child{color:var(--muted)!important}body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child:hover,body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child:focus-visible{color:var(--danger-ink)!important}@media(max-width:360px){body:has(#panel-history:not([hidden])) .history-card .history-actions{gap:8px!important}}@media(min-width:981px){body:has(#panel-history:not([hidden])) #historyGrid{max-width:none!important;width:100%!important;margin-inline:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-content:stretch!important}}@media(min-width:1600px){body:has(#panel-history:not([hidden])) #historyGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-card .history-actions{margin-top:auto!important}body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child{background:transparent!important;color:var(--muted)!important;text-decoration:underline;text-underline-offset:3px}body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child:hover,body:has(#panel-history:not([hidden])) .history-card .history-actions .btn:last-child:focus-visible{color:var(--danger-ink)!important}body:has(#panel-history:not([hidden])) .history-tag{border-color:var(--line)!important;background:var(--bg)!important;color:var(--muted)!important;font-size:12px!important;font-weight:600!important}@media(max-width:360px){body:has(#panel-history:not([hidden])) .history-card .history-actions{gap:8px!important}}@media(min-width:761px) and (max-width:980px){body:has(#panel-history:not([hidden])) #historyFilters{display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;gap:10px!important}body:has(#panel-history:not([hidden])) #historyFilters #historySearch{grid-column:1!important}body:has(#panel-history:not([hidden])) #historyGrid{max-width:none!important;width:100%!important;margin-inline:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;justify-content:stretch!important}}@media(min-width:981px){body:has(#panel-history:not([hidden])) #historyGrid{max-width:none!important;width:100%!important;margin-inline:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-content:stretch!important}}@media(min-width:1600px){body:has(#panel-history:not([hidden])) #historyGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}';
     document.head.appendChild(style);
   }
 
@@ -1170,7 +1196,7 @@
     if (el('dlHistorySelectionStyle')) { return; }
     style = document.createElement('style');
     style.id = 'dlHistorySelectionStyle';
-    style.textContent = 'body:has(#panel-history:not([hidden])) .history-select{appearance:none!important;width:38px!important;height:38px!important;border:1px solid var(--line-2)!important;border-radius:50%!important;background:rgba(255,255,255,.92)!important;box-shadow:var(--shadow-sm)!important}body:has(#panel-history:not([hidden])) .history-select::before{inset:-3px!important}body:has(#panel-history:not([hidden])) .history-select::after{content:"";position:absolute;left:12px;top:11px;width:10px;height:10px;border:1.5px solid var(--text);border-radius:2px}body:has(#panel-history:not([hidden])) .history-select:checked{background:var(--accent-2)!important;border-color:var(--accent-2)!important}body:has(#panel-history:not([hidden])) .history-select:checked::after{left:14px;top:9px;width:7px;height:12px;border:solid #fff;border-width:0 2px 2px 0;border-radius:0;transform:rotate(45deg)}body:has(#panel-history:not([hidden])) .history-select:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-select{top:9px!important;left:9px!important;appearance:none!important;width:44px!important;height:44px!important;border:1px solid var(--line-2)!important;border-radius:50%!important;background:rgba(255,255,255,.92)!important;box-shadow:var(--shadow-sm)!important}body:has(#panel-history:not([hidden])) .history-select::before{inset:-2px!important}body:has(#panel-history:not([hidden])) .history-select::after{content:"";position:absolute;left:15px;top:15px;width:10px;height:10px;border:1.5px solid var(--text);border-radius:2px}body:has(#panel-history:not([hidden])) .history-select:checked{background:var(--accent-2)!important;border-color:var(--accent-2)!important}body:has(#panel-history:not([hidden])) .history-select:checked::after{left:17px;top:13px;width:7px;height:12px;border:solid #fff;border-width:0 2px 2px 0;border-radius:0;transform:rotate(45deg)}body:has(#panel-history:not([hidden])) .history-card-favorite{top:9px!important;right:9px!important;width:44px!important;height:44px!important}body:has(#panel-history:not([hidden])) .history-card-favorite:focus-visible{outline:2px solid var(--text);outline-offset:3px}body:has(#panel-history:not([hidden])) .history-select:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}';
     document.head.appendChild(style);
   }
 
@@ -1179,6 +1205,7 @@
     var select = document.createElement('input');
     var thumb = document.createElement('img');
     var body = document.createElement('div');
+    var dateLabel = document.createElement('time');
     var prompt = document.createElement('p');
     var meta = document.createElement('div');
     var tagList = renderTagList(record);
@@ -1204,13 +1231,17 @@
     thumb.src = toText(record.thumbnail || record.image);
     thumb.alt = 'history image';
     body.className = 'history-body';
+    dateLabel.className = 'history-date';
+    dateLabel.dateTime = toText(record.createdAt);
+    dateLabel.textContent = historyDateTimeLabel(record.createdAt);
     prompt.className = 'history-prompt';
     prompt.textContent = toText(record.providerPrompt || record.prompt);
     meta.className = 'history-meta';
-    appendMeta(meta, qualityLabel(record));
-    appendMeta(meta, toText(record.size) || 'square');
+    appendMeta(meta, qualityLabel(record) + ' · ' + historySizeLabel(record.size));
     appendMeta(meta, 'seed ' + String(record.seed || 0));
-    if (record.provider) { appendMeta(meta, '來源 ' + toText(record.provider)); }
+    if (record.provider) {
+      appendMeta(meta, '來源 ' + toText(record.provider));
+    }
     actions.className = 'history-actions';
 
     card.addEventListener('click', function () { openHistoryDetail(record); });
@@ -1237,6 +1268,7 @@
 
     actions.appendChild(detail);
     actions.appendChild(remove);
+    body.appendChild(dateLabel);
     body.appendChild(prompt);
     body.appendChild(meta);
     if (tagList) {
@@ -1259,6 +1291,7 @@
 
     if (!grid) { return; }
     clearNode(grid);
+    installHistoryDateMetaStyle();
 
     // 更新歷史分頁上的數量徽章（總數，與篩選無關）。
     if (typeof root.setHistoryCount === 'function') { root.setHistoryCount(records.length); }
