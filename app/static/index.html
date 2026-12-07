@@ -51,7 +51,7 @@
         <p class="eyebrow">中文圖片創作</p>
         <div class="studio-intro-copy">
           <h1 class="title" id="studioTitle">一句中文，生成可用圖片。</h1>
-          <p class="lede">寫下畫面，Fluxi 會整理描述並呈現在右側畫布。</p>
+          <p class="lede">寫下畫面，Fluxi 會整理描述並呈現在生成畫布。</p>
           <span class="visually-hidden">打中文就出圖 · 免學提示詞 · 適合簡報和社群</span>
         </div>
         <button id="openTutorial" class="mini-btn help-btn" type="button" aria-label="開啟快速教學">快速教學</button>
@@ -291,7 +291,6 @@
             <h2>生成畫布</h2>
           </div>
           <div class="canvas-heading-tools">
-            <span class="canvas-preset-chip" id="canvasPresetChip">1024 × 1024</span>
             <div class="canvas-zoom-controls" role="group" aria-label="畫布縮放">
               <button id="canvasZoomOut" class="canvas-zoom-btn" type="button" aria-label="縮小畫布" title="縮小（−）">−</button>
               <button id="canvasZoomValue" class="canvas-zoom-value" type="button" aria-label="重設畫布縮放" title="重設為 100%">100%</button>
@@ -321,7 +320,7 @@
           <button id="regenerate" class="btn secondary" type="button" aria-label="再生一張圖片">再生一張</button>
           <button id="useComposition" class="btn secondary" type="button" aria-label="以目前圖片的構圖再變化">以這張構圖再變化</button>
           <details id="resultMoreActions" class="result-more-actions">
-            <summary class="btn secondary">更多操作</summary>
+            <summary class="btn secondary"><span aria-hidden="true">⋯</span><span>更多操作</span></summary>
             <div class="result-more-actions-body">
               <button id="copySettings" class="btn secondary" type="button" aria-label="複製目前生成設定">複製這組設定</button>
               <button id="copyPrompt" class="btn secondary" type="button">複製提示詞</button>
@@ -330,13 +329,16 @@
         </div>
 
         <div class="canvas-statusbar" id="canvasStatusbar" aria-label="目前畫布設定">
-          <span class="canvas-state"><i aria-hidden="true"></i><b id="canvasStateMeta">待命</b></span>
-          <span id="canvasModelMeta">平衡</span>
-          <span id="canvasSizeMeta">1024 × 1024</span>
-          <span id="canvasSeedMeta">Seed 自動</span>
-          <span class="canvas-status-spacer"></span>
-          <span class="canvas-interaction-hint">滾輪縮放 · 拖曳平移 · 0 重設</span>
-          <span class="canvas-status-shortcut">Ctrl / ⌘ + Enter 整理提示詞</span>
+          <div class="canvas-status-meta" aria-label="生成狀態與設定">
+            <span class="canvas-state"><i aria-hidden="true"></i><b id="canvasStateMeta">待命</b></span>
+            <span id="canvasModelMeta">平衡</span>
+            <span id="canvasSizeMeta">1024 × 1024</span>
+            <span id="canvasSeedMeta">Seed 自動</span>
+          </div>
+          <div class="canvas-status-tools" aria-label="畫布操作提示">
+            <span class="canvas-interaction-hint">滾輪縮放 · 拖曳平移 · 0 重設</span>
+            <span class="canvas-status-shortcut">Ctrl / ⌘ + Enter 整理提示詞</span>
+          </div>
         </div>
       </section>
 
@@ -992,3 +994,5 @@
   <script src="/static/prompt-pack.js"></script>
 </body>
 </html>
+
+

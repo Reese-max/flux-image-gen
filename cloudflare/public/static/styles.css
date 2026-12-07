@@ -3924,3 +3924,19 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
     font-weight: 600;
   }
 }
+
+/* Full redesign r3: separate canvas facts from desktop-only input hints. */
+.canvas-statusbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.canvas-status-meta,
+.canvas-status-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-width: 0; }
+.canvas-status-tools { margin-left: auto; }
+.canvas-statusbar .canvas-status-spacer { display: none; }
+.canvas-status-tools .canvas-interaction-hint,
+.canvas-status-tools .canvas-status-shortcut { padding-left: 10px; border-left: 1px solid var(--line); }
+@media (max-width: 720px) {
+  .canvas-statusbar { justify-content: flex-start; }
+  .canvas-status-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 6px 12px; }
+  .canvas-status-tools { display: none; }
+  #resultActions > details > summary { gap: 6px; }
+  #resultActions > details > summary > span:first-child { font-size: 20px; line-height: 1; }
+}
