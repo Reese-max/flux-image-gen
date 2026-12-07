@@ -3987,3 +3987,38 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
     scroll-behavior: auto !important;
   }
 }
+
+/* r5: keep the empty-canvas teaching steps readable without button-like capsules. */
+.canvas-empty-hints li {
+  min-height: 28px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.canvas-empty-hints li::before {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+}
+@media (max-width: 760px) {
+  .generation-preview .stage:has(.canvas-empty) { min-height: 220px; }
+  .canvas-empty { gap: 6px; padding: 12px 14px; }
+  .canvas-empty-mark { width: 32px; height: 32px; }
+  .canvas-empty-hints {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .canvas-empty-hints li {
+    min-height: 26px;
+    justify-content: center;
+    gap: 4px;
+    padding: 1px 0;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .canvas-empty-hints li::before { width: 18px; height: 18px; font-size: 10px; }
+}
