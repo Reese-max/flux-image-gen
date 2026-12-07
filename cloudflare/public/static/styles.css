@@ -4023,7 +4023,7 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
   .canvas-empty-hints li::before { width: 18px; height: 18px; font-size: 10px; }
 }
 /* r10: reduce the mobile prompt panel height so the empty-canvas explanation clears the fixed generate bar. */
-@media (max-width: 375px) {
+@media (max-width: 430px) {
   .generation-controls .composer {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -4041,7 +4041,7 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
   .generation-controls #transformStatus,
   .generation-controls #status { grid-column: 1 / -1; }
 }
-@media (max-width: 375px) {
+@media (max-width: 430px) {
   .generation-controls #advancedSettings:not([open]) { padding: 4px 8px; }
   .generation-controls #advancedSettings > summary { gap: 4px; padding: 4px; }
   .generation-controls #advancedSettings .advanced-summary-copy > span { font-size: 13px; white-space: nowrap; }
