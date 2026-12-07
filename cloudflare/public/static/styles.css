@@ -3859,6 +3859,11 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
   .topbar > .studio-intro .title { font-size: 20px; }
 }
 
+/* Local pass r13: bring the desktop inspiration entry closer to the image workspace. */
+@media (min-width: 981px) {
+  .generation-preview .stage { max-height: 400px; }
+}
+
 /* Local pass r19: treat the version badge as neutral metadata beside the active tab. */
 body:has(#panel-history:not([hidden])) .topbar .brand .badge {
   color: var(--muted);
