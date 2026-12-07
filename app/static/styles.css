@@ -3954,3 +3954,28 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
   .mobile-save-hint { display: none !important; }
   #resultActions:not([hidden]) + .result-mobile-save-note { display: block; margin: 0; padding: 6px 12px 10px; color: var(--muted); font-size: 12px; line-height: 1.4; text-align: center; }
 }
+
+/* Full redesign r5: reveal the empty-canvas destination before the mobile action bar and make inspiration browsable in one horizontal rail. */
+@media (max-width: 720px) {
+  .generation-preview .stage:has(.canvas-empty) { align-items: flex-start; min-height: 240px; }
+  .canvas-empty {
+    width: 100%; max-width: none; align-self: flex-start;
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    justify-items: start; align-content: start; column-gap: 8px; row-gap: 6px;
+    padding: 12px 14px 16px; text-align: left;
+  }
+  .canvas-empty-mark { grid-column: 1; grid-row: 1; width: 28px; height: 28px; font-size: 15px; }
+  .canvas-empty-kicker { grid-column: 2; grid-row: 1; align-self: center; font-size: 13px; }
+  .canvas-empty strong { grid-column: 1 / -1; grid-row: 2; font-size: 18px; }
+  .canvas-empty p { grid-column: 1 / -1; grid-row: 3; max-width: none; margin: 0; font-size: 13px; line-height: 1.4; }
+  .canvas-empty-hints {
+    grid-column: 1 / -1; grid-row: 4; width: 100%;
+    flex-wrap: nowrap; justify-content: stretch; gap: 6px;
+  }
+  .canvas-empty-hints li { flex: 1 1 0; min-width: 0; min-height: 34px; gap: 4px; padding: 4px 5px; font-size: 11px; white-space: nowrap; }
+  .canvas-empty-hints li::before { width: 20px; height: 20px; flex: 0 0 20px; }
+  .canvas-empty-link { grid-column: 1 / -1; grid-row: 5; min-height: 44px; }
+  .idea-grid { display: flex; grid-template-columns: none; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 0 2px 10px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+  .idea-grid .idea { flex: 0 0 96px; min-width: 96px; padding: 6px; scroll-snap-align: start; }
+}
