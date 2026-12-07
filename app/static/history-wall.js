@@ -1159,7 +1159,7 @@
     if (!document.head || el('dlHistoryDateMetaStyle')) { return; }
     style = document.createElement('style');
     style.id = 'dlHistoryDateMetaStyle';
-    style.textContent = 'body:has(#panel-history:not([hidden])) .history-date{display:block;margin:0 0 5px;color:var(--text);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) .history-meta{display:flex!important;flex-wrap:wrap;gap:3px 8px!important}body:has(#panel-history:not([hidden])) .history-meta>span{font-size:12px!important;color:var(--muted)!important}body:has(#panel-history:not([hidden])) .history-meta>span:nth-child(2){font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--text)!important}';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-date{display:block;margin:0 0 5px;color:var(--text);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) .history-meta{display:flex!important;flex-wrap:wrap;gap:3px 8px!important}body:has(#panel-history:not([hidden])) .history-meta>span{font-size:12px!important;color:var(--muted)!important}body:has(#panel-history:not([hidden])) .history-meta>span:nth-child(2){font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--text)!important}body:has(#panel-history:not([hidden])) #historyGrid .history-meta>span:nth-child(3){white-space:nowrap;font-size:12px!important;color:var(--muted)!important;font-weight:400!important}';
     document.head.appendChild(style);
   }
 
@@ -1238,7 +1238,10 @@
     prompt.textContent = toText(record.providerPrompt || record.prompt);
     meta.className = 'history-meta';
     appendMeta(meta, qualityLabel(record) + ' · ' + historySizeLabel(record.size));
-    appendMeta(meta, 'seed ' + String(record.seed || 0) + (record.provider ? ' · 來源 ' + toText(record.provider) : ''));
+    appendMeta(meta, 'seed ' + String(record.seed || 0));
+    if (record.provider) {
+      appendMeta(meta, '來源 ' + toText(record.provider));
+    }
     actions.className = 'history-actions';
 
     card.addEventListener('click', function () { openHistoryDetail(record); });
