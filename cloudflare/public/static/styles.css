@@ -3593,7 +3593,6 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
 .tab, .btn, .workspace-icon-btn, .preview-view-btn, .idea, .example-card { transition-duration: 160ms; }
 
 @media (min-width: 981px) {
-  .generation-workspace { grid-template-columns: minmax(340px, 35%) 12px minmax(0, 1fr); }
   .generation-controls, .generation-preview { border-radius: 14px; }
   .generation-preview .stage:has(.canvas-empty) { min-height: 380px; }
   .workspace-divider::before { background: transparent; }
