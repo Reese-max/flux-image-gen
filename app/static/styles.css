@@ -4022,3 +4022,28 @@ body:has(#panel-history:not([hidden])) .topbar > .tabs {
   }
   .canvas-empty-hints li::before { width: 18px; height: 18px; font-size: 10px; }
 }
+/* r10: reduce the mobile prompt panel height so the empty-canvas explanation clears the fixed generate bar. */
+@media (max-width: 375px) {
+  .generation-controls .composer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 4px 10px 6px;
+  }
+  .generation-controls .prompt-tool { display: contents; }
+  .generation-controls #plainPrompt { grid-column: 1 / -1; min-height: 100px; }
+  .generation-controls .composer-options { grid-column: 1 / -1; }
+  .generation-controls .prompt-controls { display: contents; }
+  .generation-controls #completePrompt { grid-column: 1; align-self: start; min-height: 48px; }
+  .generation-controls #go { display: none; }
+  .generation-controls #advancedSettings { grid-column: 2; align-self: start; min-width: 0; margin: 0; }
+  .generation-controls #advancedSettings > summary { display: flex; min-height: 48px; height: auto; align-items: center; padding: 6px 10px; }
+  .generation-controls #transformStatus,
+  .generation-controls #status { grid-column: 1 / -1; }
+}
+@media (max-width: 375px) {
+  .generation-controls #advancedSettings:not([open]) { padding: 4px 8px; }
+  .generation-controls #advancedSettings > summary { gap: 4px; padding: 4px; }
+  .generation-controls #advancedSettings .advanced-summary-copy > span { font-size: 13px; white-space: nowrap; }
+  .generation-controls #advancedSettings .advanced-summary-copy small { font-size: 11px; line-height: 1.2; }
+}
