@@ -3831,6 +3831,35 @@ body:has(#historyFilters[hidden]) #selectVisibleHistory { display: none; }
   .canvas-empty-hints li { gap: 6px; padding-inline: 7px; }
 }
 
+/* Full redesign r2: keep mobile help in the app bar and put result actions before technical metadata. */
+@media (max-width: 760px) {
+  .topbar > .studio-intro .title {
+    max-width: none;
+    font-size: clamp(20px, 5.7vw, 22px);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .topbar > .studio-intro .help-btn { display: none; }
+  .topbar > .topbar-actions { gap: 4px; }
+  .topbar > .topbar-actions .topbar-help { display: inline-flex; flex: 0 0 44px; width: 44px; height: 44px; }
+  .topbar > .topbar-actions .pill { flex: 0 1 80px; max-width: 80px; padding-inline: 4px; font-size: 10px; }
+  #resultActions:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+  #resultActions > a,
+  #resultActions > button,
+  #resultActions > details { width: 100%; min-width: 0; min-height: 44px; margin: 0; }
+  #resultActions > details > summary { display: flex; min-height: 44px; align-items: center; justify-content: center; }
+  .canvas-statusbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .canvas-statusbar .canvas-status-spacer { display: none; }
+}
+@media (max-width: 380px) {
+  .topbar > .studio-intro .title { font-size: 20px; }
+}
+
 /* Local pass r19: treat the version badge as neutral metadata beside the active tab. */
 body:has(#panel-history:not([hidden])) .topbar .brand .badge {
   color: var(--muted);
