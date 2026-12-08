@@ -1138,20 +1138,18 @@
     setAppStatus('已儲存標籤', 'done');
   }
 
-  function appendMeta(parent, label) {
+  function appendMeta(parent, label, value) {
     var item = document.createElement('span');
-    item.textContent = label;
+    var name = document.createElement('span');
+    var detail = document.createElement('span');
+    item.className = 'history-meta-item';
+    name.className = 'history-meta-label';
+    name.textContent = label;
+    detail.className = 'history-meta-value';
+    detail.textContent = value;
+    item.appendChild(name);
+    item.appendChild(detail);
     parent.appendChild(item);
-  }
-
-  function installNarrowHistoryMetaStyle() {
-    var style;
-    if (!document.head) { return; }  // DOM-less test doubles have no <head>
-    if (el('dlNarrowHistoryMetaStyle')) { return; }
-    style = document.createElement('style');
-    style.id = 'dlNarrowHistoryMetaStyle';
-    style.textContent = '@media(max-width:360px){body:has(#panel-history:not([hidden])) .history-meta>span:nth-child(3),body:has(#panel-history:not([hidden])) .history-meta>span:nth-child(4){font-size:13px!important;color:var(--text)!important;font-weight:600!important}}';
-    document.head.appendChild(style);
   }
 
   function installHistoryDateMetaStyle() {
@@ -1159,7 +1157,7 @@
     if (!document.head || el('dlHistoryDateMetaStyle')) { return; }
     style = document.createElement('style');
     style.id = 'dlHistoryDateMetaStyle';
-    style.textContent = 'body:has(#panel-history:not([hidden])) .history-date{display:block;margin:0 0 5px;color:var(--text);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) .history-meta{display:flex!important;flex-wrap:wrap;gap:3px 8px!important}body:has(#panel-history:not([hidden])) .history-meta>span{font-size:12px!important;color:var(--muted)!important}body:has(#panel-history:not([hidden])) .history-meta>span:nth-child(2){font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--text)!important}body:has(#panel-history:not([hidden])) #historyGrid .history-meta>span:nth-child(3){white-space:nowrap;font-size:12px!important;color:var(--muted)!important;font-weight:400!important}';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-date{display:block;margin:0 0 5px;color:var(--text);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) #historyGrid .history-meta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px!important;margin-top:2px}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-item{display:flex;min-width:0;flex-direction:column;gap:1px;font-size:12px!important;line-height:1.3}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-label{color:var(--muted)!important;font-size:11px!important}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-value{overflow-wrap:anywhere;color:var(--text)!important;font-size:12px!important;font-weight:600!important;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-item:nth-child(3) .history-meta-value{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}';
     document.head.appendChild(style);
   }
 
@@ -1237,10 +1235,11 @@
     prompt.className = 'history-prompt';
     prompt.textContent = toText(record.providerPrompt || record.prompt);
     meta.className = 'history-meta';
-    appendMeta(meta, qualityLabel(record) + ' · ' + historySizeLabel(record.size));
-    appendMeta(meta, 'seed ' + String(record.seed || 0));
+    appendMeta(meta, '畫質', qualityLabel(record));
+    appendMeta(meta, '比例', historySizeLabel(record.size));
+    appendMeta(meta, 'Seed', String(record.seed || 0));
     if (record.provider) {
-      appendMeta(meta, '來源 ' + toText(record.provider));
+      appendMeta(meta, '來源', toText(record.provider));
     }
     actions.className = 'history-actions';
 
@@ -1606,7 +1605,6 @@
     if (saveTags) {
       saveTags.addEventListener('click', saveHistoryTags);
     }
-    installNarrowHistoryMetaStyle();
     installHistoryActionAlignmentStyle();
     installHistorySelectionStyle();
     applyHistoryFilters();
