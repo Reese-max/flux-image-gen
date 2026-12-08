@@ -1152,12 +1152,22 @@
     parent.appendChild(item);
   }
 
+  function appendMetaRow(parent, fields) {
+    var row = document.createElement('span');
+    var i;
+    row.className = 'history-meta-row';
+    for (i = 0; i < fields.length; i += 1) {
+      appendMeta(row, fields[i][0], fields[i][1]);
+    }
+    parent.appendChild(row);
+  }
+
   function installHistoryDateMetaStyle() {
     var style;
     if (!document.head || el('dlHistoryDateMetaStyle')) { return; }
     style = document.createElement('style');
     style.id = 'dlHistoryDateMetaStyle';
-    style.textContent = 'body:has(#panel-history:not([hidden])) .history-date{display:block;margin:0 0 5px;color:var(--text);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) #historyGrid .history-meta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px!important;margin-top:2px}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-item{display:flex;min-width:0;flex-direction:column;gap:1px;font-size:12px!important;line-height:1.3}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-label{color:var(--muted)!important;font-size:11px!important}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-value{overflow-wrap:anywhere;color:var(--text)!important;font-size:12px!important;font-weight:600!important;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-item:nth-child(3) .history-meta-value{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}';
+    style.textContent = 'body:has(#panel-history:not([hidden])) .history-date{display:block;margin:0 0 5px;color:var(--text);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) #historyGrid .history-meta{display:grid!important;gap:3px!important;margin-top:2px}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-row{display:flex;min-width:0;flex-wrap:wrap;column-gap:10px;row-gap:2px;font-size:12px!important;line-height:1.35}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-item{display:inline-flex;min-width:0;align-items:baseline;gap:4px;white-space:nowrap;font-size:12px!important}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-label{color:var(--muted)!important;font-size:11px!important}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-value{color:var(--text)!important;font-size:12px!important;font-weight:600!important;font-variant-numeric:tabular-nums}body:has(#panel-history:not([hidden])) #historyGrid .history-meta-row:nth-child(2) .history-meta-item:first-child .history-meta-value{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}';
     document.head.appendChild(style);
   }
 
@@ -1235,12 +1245,8 @@
     prompt.className = 'history-prompt';
     prompt.textContent = toText(record.providerPrompt || record.prompt);
     meta.className = 'history-meta';
-    appendMeta(meta, '畫質', qualityLabel(record));
-    appendMeta(meta, '比例', historySizeLabel(record.size));
-    appendMeta(meta, 'Seed', String(record.seed || 0));
-    if (record.provider) {
-      appendMeta(meta, '來源', toText(record.provider));
-    }
+    appendMetaRow(meta, [['畫質', qualityLabel(record)], ['比例', historySizeLabel(record.size)]]);
+    appendMetaRow(meta, [['Seed', String(record.seed || 0)], ['來源', toText(record.provider) || '未記錄']]);
     actions.className = 'history-actions';
 
     card.addEventListener('click', function () { openHistoryDetail(record); });
