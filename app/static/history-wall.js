@@ -1198,6 +1198,8 @@
     style.textContent += '@media(min-width:361px) and (max-width:760px){body:has(#panel-history:not([hidden])) #historyFilters:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) 88px max-content!important;gap:8px!important;align-items:center!important}body:has(#panel-history:not([hidden])) #historyFilters #historySearch{grid-column:1!important;min-width:0!important;width:100%!important}body:has(#panel-history:not([hidden])) #historyFilters .history-advanced-filters{grid-column:2!important;min-width:0!important;width:88px!important}body:has(#panel-history:not([hidden])) #historyFilters .history-advanced-filters>summary{min-height:44px!important;white-space:nowrap!important}body:has(#panel-history:not([hidden])) #historyFilters #selectVisibleHistory{grid-column:3!important;justify-self:end!important;white-space:nowrap!important;min-height:44px!important;padding-inline:8px!important}}';
     style.textContent += '@media(min-width:761px){body:has(#panel-history:not([hidden])) #historyFilters:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) max-content max-content!important;gap:24px!important;align-items:center!important}body:has(#panel-history:not([hidden])) #historyFilters #historySearch{grid-column:1!important;min-width:0!important;width:100%!important}body:has(#panel-history:not([hidden])) #historyFilters .history-advanced-filters{grid-column:2!important;min-width:0!important;justify-self:start!important}body:has(#panel-history:not([hidden])) #historyFilters #selectVisibleHistory{grid-column:3!important;justify-self:start!important;min-height:44px!important;white-space:nowrap!important}}';
     style.textContent += 'body:has(#panel-history:not([hidden])) #historyFilters[hidden]{display:none!important}';
+    style.textContent += 'body:has(#panel-history:not([hidden])) #selectVisibleHistory{display:inline-flex!important;align-items:center!important;gap:4px!important}body:has(#panel-history:not([hidden])) #selectVisibleHistory::before{content:"";box-sizing:border-box;display:inline-block;flex:0 0 12px;width:12px;height:12px;border:1px solid currentColor;border-radius:2px}';
+    style.textContent += '@media(min-width:361px) and (max-width:760px){body:has(#panel-history:not([hidden])) #historyFilters:not([hidden]){column-gap:4px!important}body:has(#panel-history:not([hidden])) #historyFilters #selectVisibleHistory{padding-inline:4px!important}}';
     document.head.appendChild(style);
   }
 
@@ -1522,6 +1524,7 @@
     if (selectVisible && historyFilters && selectVisible.parentNode !== historyFilters) {
       historyFilters.appendChild(selectVisible);
       selectVisible.style.justifySelf = 'start';
+      selectVisible.classList.add('history-select-visible-with-icon');
       historyFilters.setAttribute('aria-label', '歷史篩選與批次選取');
     }
     if (clearHistory) {
