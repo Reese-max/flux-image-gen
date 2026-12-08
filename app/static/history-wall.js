@@ -1511,10 +1511,16 @@
     var historyFavoritesOnly = el('historyFavoritesOnly');
     var historyCloudOnly = el('historyCloudOnly');
     var selectVisible = el('selectVisibleHistory');
+    var historyFilters = el('historyFilters');
     var deleteSelected = el('deleteSelectedHistory');
     var clearSelection = el('clearHistorySelection');
     var saveTags = el('saveHistoryTags');
     loadHistoryWall();
+    if (selectVisible && historyFilters && selectVisible.parentNode !== historyFilters) {
+      historyFilters.appendChild(selectVisible);
+      selectVisible.style.justifySelf = 'start';
+      historyFilters.setAttribute('aria-label', '歷史篩選與批次選取');
+    }
     if (clearHistory) {
       clearHistory.addEventListener('click', clearHistoryWall);
     }
