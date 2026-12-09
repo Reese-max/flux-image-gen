@@ -483,17 +483,23 @@
               <p id="editRefRoleHint" class="seed-mode-hint">多張圖時，用每張縮圖下方的選單標明它是<b>角色</b>、<b>產品</b>、<b>風格</b>還是<b>構圖</b>參考，AI 會分別對待。</p>
 
               <div class="edit-preset-block">
-                <div class="edit-preset-head">
-                  <span>✦ 快速指令</span>
-                  <small>點一下帶入，可再自行修改 · 不消耗額度</small>
-                </div>
-                <div id="editPresets" class="edit-presets" role="group" aria-label="快速改圖指令"></div>
+                <div class="edit-preset-head"><span>快速指令</span><small>點選帶入，不消耗額度</small></div>
+                <div id="editPresetQuick" class="edit-preset-quick" role="group" aria-label="常用快速改圖指令"></div>
+                <details class="edit-preset-details">
+                  <summary>更多快速指令（另 8 種）</summary>
+                  <div id="editPresets" class="edit-presets" role="group" aria-label="快速改圖指令"></div>
+                </details>
               </div>
 
               <label class="final-prompt-label" id="editPromptLabel" for="editPrompt">改圖指令</label>
               <p id="editPromptHelp" class="visually-hidden">必填。請用中文描述要改成什麼樣子；按開始改圖後系統會自動整理成完整指令。</p>
               <textarea id="editPrompt" rows="2" maxlength="900" aria-describedby="editPromptHelp editStatus" aria-required="true"
                 placeholder="例如：把背景換成雨夜街道，保留主體構圖與色彩層次。"></textarea>
+              <div class="prompt-controls" role="group" aria-label="改圖操作">
+                <button id="editCompletePrompt" class="btn secondary" type="button" aria-describedby="editTransformStatus">幫我補完整</button>
+                <button id="editGo" class="btn primary hero-generate" type="button" disabled aria-disabled="true" aria-describedby="editStatus">✦ 開始改圖</button>
+              </div>
+              <div id="editTransformStatus" class="transform-status" role="status" aria-live="polite" aria-atomic="true"></div>
 
               <!-- 產品照模式專屬，跟著模式顯示在眼前，不收進進階設定。 -->
               <div class="edit-product-controls" id="editProductControls" aria-label="產品照設定" hidden>
@@ -559,11 +565,6 @@
                 <div id="editKeep" class="edit-keep-group" role="group" aria-labelledby="editKeepHead"></div>
               </div>
 
-              <div class="prompt-controls">
-                <button id="editCompletePrompt" class="btn secondary" type="button" aria-describedby="editTransformStatus">幫我補完整</button>
-                <button id="editGo" class="btn primary hero-generate" type="button" disabled aria-disabled="true" aria-describedby="editStatus">✦ 開始改圖</button>
-              </div>
-              <div id="editTransformStatus" class="transform-status" role="status" aria-live="polite" aria-atomic="true"></div>
             </div>
 
             <!-- 只留會呼叫 API 的兩個工具；不消耗額度的快速指令已移到首屏。 -->

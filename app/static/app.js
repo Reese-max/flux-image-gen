@@ -2140,9 +2140,29 @@ function refreshProvider(){
   });
 }
 
+function initEditWorkbenchExtras(){
+  var source = el('editPresets'), quick = el('editPresetQuick');
+  if(source && quick){
+    var renderQuick = function(){
+      quick.innerHTML = '';
+      Array.prototype.slice.call(source.querySelectorAll('.edit-preset'), 0, 2).forEach(function(original){
+        var proxy = document.createElement('button');
+        proxy.type = 'button'; proxy.className = 'edit-preset edit-preset-preview';
+        proxy.textContent = original.textContent;
+        proxy.setAttribute('aria-label', original.getAttribute('aria-label') || original.textContent);
+        proxy.addEventListener('click', function(){ original.click(); });
+        quick.appendChild(proxy);
+      });
+    };
+    new MutationObserver(renderQuick).observe(source, { childList:true });
+    renderQuick();
+  }
+}
+
 document.addEventListener('DOMContentLoaded', function(){
   registerServiceWorker();
   initGenerationWorkspace();
+  initEditWorkbenchExtras();
   setGenerationState('idle');
   refreshProvider();
   el('go').addEventListener('click', generate);
@@ -2275,3 +2295,28 @@ window.addEventListener('error', function(event){
 window.addEventListener('unhandledrejection', function(event){
   reportClientError(event.reason, { type: 'unhandledrejection' });
 });
+
+/* Keep the primary action reachable on a phone while the result is in view. */
+(function floatEditActionWhenOutOfView(){
+  var panel = document.getElementById('panel-edit');
+  var button = document.getElementById('editGo');
+  var prompt = document.getElementById('editPrompt');
+  if(!panel || !button){ return; }
+  function update(){
+    var mobile = window.matchMedia('(max-width: 980px)').matches;
+    var enabled = !button.disabled && button.getAttribute('aria-disabled') !== 'true';
+    var editingPrompt = !!prompt && document.activeElement === prompt;
+    var wasFloating = button.classList.contains('is-floating');
+    if(wasFloating){ button.classList.remove('is-floating'); }
+    var rect = button.getBoundingClientRect();
+    var visible = rect.bottom > 0 && rect.top < window.innerHeight;
+    button.classList.toggle('is-floating', mobile && !panel.hidden && enabled && !visible && !editingPrompt);
+  }
+  window.addEventListener('resize',update,{passive:true});
+  window.addEventListener('scroll',update,{passive:true,capture:true});
+  document.addEventListener('scroll',update,{passive:true,capture:true});
+  document.addEventListener('focusin',update,true);
+  document.addEventListener('focusout',update,true);
+  document.addEventListener('input',update,true);
+  update();
+})();
