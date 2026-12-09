@@ -444,6 +444,7 @@
       '#panel-edit #editDrop .edit-drop-icon{width:28px;height:28px}',
       '#panel-edit #editDrop .edit-drop-text{font-size:13px}',
       '#panel-edit #editThumbs{margin:0 0 6px}',
+      '#panel-edit .edit-thumb img{object-fit:contain;background:var(--surface-2)}',
       '#panel-edit .edit-reference-details{font-size:13px;color:var(--muted)}',
       '#panel-edit .edit-reference-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}',
       '#panel-edit .edit-reference-detail-copy{padding:0 2px 6px}',
