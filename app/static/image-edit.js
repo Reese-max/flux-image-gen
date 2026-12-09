@@ -344,7 +344,153 @@
   var strengthMeta = byId('editStrengthMeta');
   var providerMeta = byId('editProviderMeta');
 
-  var STAGE_PLACEHOLDER = '<div class="edit-empty-state"><span aria-hidden="true">◫</span><strong>結果會顯示在這裡</strong><p>左側加入參考圖片並輸入指令後，按下「開始改圖」。</p></div>';
+  var STAGE_PLACEHOLDER = '<div class="edit-empty-state edit-empty-compare"><div class="edit-empty-side"><span aria-hidden="true">▧</span><b>原圖</b><small>加入參考圖片</small></div><span class="edit-proof-line" aria-hidden="true"></span><div class="edit-empty-side"><span aria-hidden="true">✦</span><b>改圖結果</b><small>輸入指令並開始改圖</small></div></div>';
+  function mountEditWorkbench() {
+    var workspace = panel.closest('.edit-workspace');
+    var preview = workspace && workspace.querySelector('.edit-preview-panel');
+    var strip, head, details, detailCopy, modeGrid, modeSummary, settings, settingsHead, settingsText;
+    var styleTag, editorTitle, previewTitle, previewKicker, intro, settingNodes;
+    if (!workspace || !preview || !dropEl || !thumbs || document.getElementById('editReferenceStrip')) { return; }
+
+    strip = document.createElement('section');
+    strip.id = 'editReferenceStrip';
+    strip.className = 'edit-reference-strip glass';
+    strip.setAttribute('aria-label', '參考圖片工作區');
+    head = document.createElement('div');
+    head.className = 'edit-reference-head';
+    head.innerHTML = '<div><span class="section-kicker">SOURCE IMAGE</span><h2>參考圖片</h2></div>';
+    head.appendChild(referenceCount);
+    strip.appendChild(head);
+    strip.appendChild(dropEl);
+    strip.appendChild(thumbs);
+
+    details = document.createElement('details');
+    details.className = 'edit-reference-details';
+    details.innerHTML = '<summary>多圖角色與歷史參考圖說明</summary>';
+    detailCopy = document.createElement('div');
+    detailCopy.className = 'edit-reference-detail-copy';
+    var storageCopy = panel.querySelector('.custom-ideas-copy');
+    var roleCopy = byId('editRefRoleHint');
+    if (storageCopy) { detailCopy.appendChild(storageCopy); }
+    if (roleCopy) { detailCopy.appendChild(roleCopy); }
+    if (detailCopy.childNodes.length) { details.appendChild(detailCopy); strip.appendChild(details); }
+
+    modeGrid = panel.querySelector('.edit-mode-grid');
+    if (modeGrid) {
+      modeSummary = document.createElement('p');
+      modeSummary.className = 'edit-mode-summary';
+      modeSummary.id = 'editModeSummary';
+      modeSummary.setAttribute('aria-live', 'polite');
+      modeGrid.insertAdjacentElement('afterend', modeSummary);
+      function updateModeSummary() {
+        var selectedMode = modeGrid.querySelector('[aria-pressed="true"]') || modeGrid.querySelector('[data-edit-mode]');
+        var description = selectedMode && selectedMode.querySelector('span');
+        modeSummary.textContent = description ? description.textContent : '';
+      }
+      modeGrid.addEventListener('click', function (event) {
+        if (event.target.closest('[data-edit-mode]')) { window.setTimeout(updateModeSummary, 0); }
+      });
+      updateModeSummary();
+    }
+
+    settings = document.createElement('details');
+    settings.id = 'editCompactSettings';
+    settings.className = 'edit-settings-details';
+    settingsHead = document.createElement('summary');
+    settingsHead.innerHTML = '<strong>改圖設定</strong><span id="editSettingsSummaryText">維持原風格 · 適中 · 保留構圖</span>';
+    settingsText = settingsHead.querySelector('span');
+    settings.appendChild(settingsHead);
+    settingNodes = [panel.querySelector('.composer-options'), panel.querySelector('.segmented-field'), strengthHint, byId('editKeepHead'), keepEl];
+    settingNodes.forEach(function (node) { if (node) { settings.appendChild(node); } });
+    if (promptEl) { promptEl.insertAdjacentElement('afterend', settings); }
+
+    function updateSettingsSummary() {
+      var selectedStyle = styleSelect && styleSelect.options[styleSelect.selectedIndex] ? styleSelect.options[styleSelect.selectedIndex].textContent : '維持原風格';
+      var selectedKeep = keepEl ? Array.prototype.slice.call(keepEl.querySelectorAll('input:checked')).map(function (input) {
+        var label = input.closest('label'); return label ? label.textContent.trim() : '';
+      }).filter(Boolean) : [];
+      if (settingsText) { settingsText.textContent = selectedStyle + ' · ' + (strengthValue ? strengthValue.textContent : '適中') + (selectedKeep.length ? ' · 保留' + selectedKeep.join('、') : ''); }
+    }
+    panel.addEventListener('change', updateSettingsSummary);
+    panel.addEventListener('input', updateSettingsSummary);
+    updateSettingsSummary();
+
+    editorTitle = panel.querySelector('.edit-panel-head h2');
+    if (editorTitle) { editorTitle.textContent = '編輯指令'; }
+    intro = panel.querySelector('.section-heading');
+    if (intro) { intro.hidden = true; }
+    previewTitle = preview.querySelector('.edit-preview-head h2');
+    previewKicker = preview.querySelector('.edit-preview-head .section-kicker');
+    if (previewTitle) { previewTitle.textContent = '原圖與結果校樣'; }
+    if (previewKicker) { previewKicker.textContent = 'IMAGE PROOF'; }
+    preview.classList.add('edit-proof-board');
+    if (stage) { stage.innerHTML = STAGE_PLACEHOLDER; }
+    var statusbar = byId('editStatusbar');
+    if (statusbar) { statusbar.setAttribute('aria-label', '本次改圖狀態與設定'); }
+
+    workspace.insertBefore(strip, workspace.firstChild);
+    workspace.appendChild(preview);
+    workspace.classList.add('edit-workbench');
+    styleTag = document.createElement('style');
+    styleTag.id = 'editWorkbenchStyles';
+    styleTag.textContent = [
+      '#panel-edit .edit-workbench{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(330px,.9fr);grid-template-areas:"refs editor" "proof editor";gap:14px;align-items:start}',
+      '#panel-edit #editReferenceStrip{grid-area:refs;min-width:0;padding:14px 16px 10px;overflow:hidden}',
+      '#panel-edit #editPanel{grid-area:editor;min-width:0;overflow:visible}',
+      '#panel-edit .edit-proof-board{grid-area:proof;min-width:0;min-height:0}',
+      '#panel-edit .edit-reference-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px}',
+      '#panel-edit .edit-reference-head h2{font-size:18px;margin:3px 0 0}',
+      '#panel-edit #editDrop{min-height:82px;margin:0 0 8px;padding:10px;gap:4px}',
+      '#panel-edit #editDrop .edit-drop-icon{width:28px;height:28px}',
+      '#panel-edit #editDrop .edit-drop-text{font-size:13px}',
+      '#panel-edit #editThumbs{margin:0 0 6px}',
+      '#panel-edit .edit-reference-details{font-size:13px;color:var(--muted)}',
+      '#panel-edit .edit-reference-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}',
+      '#panel-edit .edit-reference-detail-copy{padding:0 2px 6px}',
+      '#panel-edit .edit-reference-detail-copy p{margin:4px 0;line-height:1.5}',
+      '#panel-edit .edit-panel-head{min-height:56px;padding:10px 14px}',
+      '#panel-edit .edit-panel-body{padding:8px 14px 14px}',
+      '#panel-edit .section-heading[hidden]{display:none}',
+      '#panel-edit .edit-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}',
+      '#panel-edit .edit-mode-card{min-height:54px;padding:6px 3px;gap:4px;justify-items:center;text-align:center}',
+      '#panel-edit .edit-mode-card i{font-size:15px}',
+      '#panel-edit .edit-mode-card strong{font-size:12px;line-height:1.25}',
+      '#panel-edit .edit-mode-card span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}',
+      '#panel-edit .edit-mode-summary{min-height:20px;margin:5px 0 8px;color:var(--muted);font-size:13px;line-height:1.4}',
+      '#panel-edit .edit-preset-block{margin:8px 0 10px}',
+      '#panel-edit .edit-preset-head{align-items:flex-start;flex-direction:column;gap:2px}',
+      '#panel-edit .edit-presets{display:flex;gap:7px;overflow-x:auto;padding:2px 0 7px;scroll-snap-type:x proximity}',
+      '#panel-edit .edit-presets>*{flex:0 0 auto;min-height:44px;scroll-snap-align:start}',
+      '#panel-edit #editPrompt{min-height:96px;padding:11px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text)}',
+      '#panel-edit #editPrompt:focus{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 22%,transparent);outline-offset:1px}',
+      '#panel-edit .edit-settings-details{margin:8px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}',
+      '#panel-edit .edit-settings-details>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;cursor:pointer;list-style:none}',
+      '#panel-edit .edit-settings-details>summary::-webkit-details-marker{display:none}',
+      '#panel-edit .edit-settings-details>summary strong{color:var(--text)}',
+      '#panel-edit .edit-settings-details>summary span{color:var(--muted);font-size:12px;text-align:right}',
+      '#panel-edit .edit-settings-details[open]{padding:0 9px 9px}',
+      '#panel-edit .edit-settings-details[open]>summary{margin:0 -9px 8px;border-bottom:1px solid var(--line)}',
+      '#panel-edit .edit-settings-details .field{margin:8px 0}',
+      '#panel-edit .edit-proof-board .edit-preview-head{min-height:56px;padding:10px 14px}',
+      '#panel-edit .edit-proof-board .edit-stage{min-height:330px;height:clamp(330px,43vw,510px);display:grid;place-items:center;padding:14px;background:linear-gradient(180deg,var(--surface),var(--surface-2))}',
+      '#panel-edit .edit-empty-compare{width:min(760px,100%);min-height:260px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}',
+      '#panel-edit .edit-empty-side{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px dashed var(--line-2);border-radius:10px;background:var(--surface-2);color:var(--muted)}',
+      '#panel-edit .edit-empty-side>span{font-size:27px;color:var(--accent)}#panel-edit .edit-empty-side b{font-size:15px;color:var(--text)}#panel-edit .edit-empty-side small{font-size:13px}',
+      '#panel-edit .edit-empty-side:has(.edit-empty-source-image){position:relative;overflow:hidden;border-style:solid;background:#e7dfd4}',
+      '#panel-edit .edit-empty-source-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
+      '#panel-edit .edit-empty-source-label{position:absolute;top:8px;left:8px;padding:4px 8px;border-radius:6px;background:rgba(59,50,41,.84);color:#fff!important;font-size:12px!important}',
+      '#panel-edit .edit-proof-line{width:2px;height:72px;align-self:center;background:var(--accent);border-radius:2px}',
+      '#panel-edit .edit-proof-board .edit-statusbar{min-height:44px;padding:8px 14px;flex-wrap:wrap}',
+      '#panel-edit .edit-preview-actions{padding:9px 12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}',
+      '#panel-edit .edit-preview-actions>*{min-height:44px}',
+      '@media(max-width:980px){#panel-edit .edit-workbench{grid-template-columns:minmax(0,1fr);grid-template-areas:"refs" "editor" "proof";gap:11px}#panel-edit #editPanel{position:static}#panel-edit .edit-proof-board .edit-stage{height:auto;min-height:290px}#panel-edit .edit-empty-compare{min-height:230px}#panel-edit .edit-empty-side{min-height:180px}}',
+      '@media(max-width:420px){#panel-edit #editReferenceStrip{padding:12px 11px 8px}#panel-edit .edit-panel-head{padding:9px 11px}#panel-edit .edit-panel-body{padding:7px 11px 11px}#panel-edit .edit-mode-grid{gap:4px}#panel-edit .edit-mode-card{min-height:52px;padding:6px 2px}#panel-edit .edit-mode-card strong{font-size:11px}#panel-edit .edit-proof-board .edit-stage{min-height:240px;padding:9px}#panel-edit .edit-empty-compare{min-height:205px;gap:5px;padding:7px}#panel-edit .edit-empty-side{min-height:165px}#panel-edit .edit-empty-side small{font-size:12px;text-align:center}#panel-edit .edit-preview-actions{padding:8px 9px;gap:6px}#panel-edit .edit-preview-actions>*{font-size:13px;padding-inline:5px}}',
+      '@media(prefers-reduced-motion:reduce){#panel-edit .edit-presets{scroll-behavior:auto}}'
+    ].join('\n');
+    document.head.appendChild(styleTag);
+    if (styleSelect) { styleSelect.addEventListener('change', updateSettingsSummary); }
+    if (strengthSlider) { strengthSlider.addEventListener('input', updateSettingsSummary); }
+  }
   var PROVIDER_HINT = '輸入圖片會在瀏覽器中先縮小後送出';
   var EDIT_MODE_COPY = {
     general: {
@@ -613,6 +759,24 @@
       wrap.appendChild(rm);
       thumbs.appendChild(wrap);
     });
+    var emptyCompare = stage && stage.querySelector('.edit-empty-compare');
+    var sourceSide = emptyCompare && emptyCompare.querySelector('.edit-empty-side');
+    if (sourceSide) {
+      if (selected.length && selected[0].url) {
+        var sourceImage = document.createElement('img');
+        var sourceLabel = document.createElement('b');
+        sourceImage.src = selected[0].url;
+        sourceImage.alt = '第一張參考圖片預覽';
+        sourceImage.className = 'edit-empty-source-image';
+        sourceLabel.className = 'edit-empty-source-label';
+        sourceLabel.textContent = '原圖';
+        sourceSide.textContent = '';
+        sourceSide.appendChild(sourceImage);
+        sourceSide.appendChild(sourceLabel);
+      } else {
+        sourceSide.innerHTML = '<span aria-hidden="true">▧</span><b>原圖</b><small>加入參考圖片</small>';
+      }
+    }
     if (referenceCount) {
       referenceCount.textContent = String(selected.length) + ' / ' + String(MAX_EDIT_IMAGES);
       referenceCount.setAttribute('aria-label', '已加入 ' + String(selected.length) + ' 張參考圖，最多 ' + String(MAX_EDIT_IMAGES) + ' 張');
@@ -792,6 +956,7 @@
   renderKeepOptions();
   setEditStrength(DEFAULT_STRENGTH);
   setEditMode('general');
+  mountEditWorkbench();
   setResultActionsEnabled(false);
   var historyReferencesRestored = restoreHistoryReferences();
 
