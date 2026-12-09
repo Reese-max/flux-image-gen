@@ -376,6 +376,8 @@
     if (detailCopy.childNodes.length) { details.appendChild(detailCopy); strip.appendChild(details); }
 
     modeGrid = panel.querySelector('.edit-mode-grid');
+    var presetHint = panel.querySelector('.edit-preset-head small');
+    if (presetHint) { presetHint.textContent = '十項皆可直接點選 · 可再修改 · 不消耗額度'; }
     if (modeGrid) {
       modeSummary = document.createElement('p');
       modeSummary.className = 'edit-mode-summary';
@@ -403,6 +405,21 @@
     settingNodes = [panel.querySelector('.composer-options'), panel.querySelector('.segmented-field'), strengthHint, byId('editKeepHead'), keepEl];
     settingNodes.forEach(function (node) { if (node) { settings.appendChild(node); } });
     if (promptEl) { promptEl.insertAdjacentElement('afterend', settings); }
+    var promptControls = goBtn && goBtn.closest('.prompt-controls');
+    var productControls = byId('editProductControls');
+    if (productControls && promptControls) {
+      productControls.insertAdjacentElement('afterend', promptControls);
+      promptControls.insertAdjacentElement('beforebegin', settings);
+    }
+    var presetBlock = panel.querySelector('.edit-preset-block');
+    if (modeGrid && modeSummary && presetBlock && promptControls) {
+      var optionalControls = document.createElement('div');
+      optionalControls.className = 'edit-optional-controls';
+      optionalControls.appendChild(modeGrid);
+      optionalControls.appendChild(modeSummary);
+      optionalControls.appendChild(presetBlock);
+      promptControls.insertAdjacentElement('afterend', optionalControls);
+    }
 
     function updateSettingsSummary() {
       var selectedStyle = styleSelect && styleSelect.options[styleSelect.selectedIndex] ? styleSelect.options[styleSelect.selectedIndex].textContent : '維持原風格';
@@ -422,25 +439,27 @@
     previewTitle = preview.querySelector('.edit-preview-head h2');
     previewKicker = preview.querySelector('.edit-preview-head .section-kicker');
     if (previewTitle) { previewTitle.textContent = '原圖與結果校樣'; }
-    if (previewKicker) { previewKicker.textContent = 'IMAGE PROOF'; }
+    if (previewKicker) { previewKicker.textContent = 'IMAGE PROOF'; previewKicker.hidden = true; }
     preview.classList.add('edit-proof-board');
     if (stage) { stage.innerHTML = STAGE_PLACEHOLDER; }
     var statusbar = byId('editStatusbar');
     if (statusbar) { statusbar.setAttribute('aria-label', '本次改圖狀態與設定'); }
 
-    workspace.insertBefore(strip, workspace.firstChild);
-    workspace.appendChild(preview);
+    var panelHead = panel.querySelector('.edit-panel-head');
+    if (panelHead) { panelHead.insertAdjacentElement('afterend', strip); }
+    else { panel.insertBefore(strip, panel.firstChild); }
+    workspace.insertBefore(preview, panel);
     workspace.classList.add('edit-workbench');
     styleTag = document.createElement('style');
     styleTag.id = 'editWorkbenchStyles';
     styleTag.textContent = [
-      '#panel-edit .edit-workbench{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(330px,.9fr);grid-template-areas:"refs editor" "proof editor";gap:14px;align-items:start}',
-      '#panel-edit #editReferenceStrip{grid-area:refs;min-width:0;padding:14px 16px 10px;overflow:hidden}',
+      '#panel-edit .edit-workbench{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(380px,.8fr);grid-template-areas:"proof editor";gap:24px;align-items:start}',
+      '#panel-edit #editReferenceStrip{min-width:0;margin:0;padding:12px 14px 8px;overflow:hidden;border:0;border-radius:0;background:transparent;box-shadow:none}',
       '#panel-edit #editPanel{grid-area:editor;min-width:0;overflow:visible}',
       '.edit-workbench .edit-proof-board{grid-area:proof;min-width:0;min-height:0}',
       '#panel-edit .edit-reference-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px}',
       '#panel-edit .edit-reference-head h2{font-size:18px;margin:3px 0 0}',
-      '#panel-edit #editDrop{min-height:82px;margin:0 0 8px;padding:10px;gap:4px}',
+      '#panel-edit #editDrop{min-height:44px;margin:0 0 6px;padding:7px 10px;gap:8px;flex-direction:row;justify-content:flex-start;text-align:left}',
       '#panel-edit #editDrop .edit-drop-icon{width:28px;height:28px}',
       '#panel-edit #editDrop .edit-drop-text{font-size:13px}',
       '#panel-edit #editThumbs{margin:0 0 6px}',
@@ -449,20 +468,23 @@
       '#panel-edit .edit-reference-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}',
       '#panel-edit .edit-reference-detail-copy{padding:0 2px 6px}',
       '#panel-edit .edit-reference-detail-copy p{margin:4px 0;line-height:1.5}',
-      '#panel-edit .edit-panel-head{min-height:56px;padding:10px 14px}',
+      '#panel-edit .edit-panel-head{min-height:48px;padding:8px 14px}',
+      '#panel-edit .edit-panel-head .section-kicker,#panel-edit .edit-reference-head .section-kicker{display:none}',
+      '#panel-edit .edit-panel-body,#panel-edit .prompt-tool{min-width:0;width:100%;box-sizing:border-box}#panel-edit .prompt-tool{grid-template-columns:minmax(0,1fr)}#panel-edit .prompt-tool>*{min-width:0;max-width:100%}',
       '#panel-edit .edit-panel-body{padding:8px 14px 14px}',
+      '#panel-edit .edit-optional-controls{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}',
       '#panel-edit .section-heading[hidden]{display:none}',
-      '#panel-edit .edit-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}',
-      '#panel-edit .edit-mode-card{min-height:54px;padding:6px 3px;gap:4px;justify-items:center;text-align:center}',
+      '#panel-edit .edit-mode-grid{display:grid;width:100%;max-width:100%;min-width:0;box-sizing:border-box;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}',
+      '#panel-edit .edit-mode-card{min-width:0;min-height:44px;padding:4px 3px;gap:3px;justify-items:center;text-align:center}',
       '#panel-edit .edit-mode-card i{font-size:15px}',
       '#panel-edit .edit-mode-card strong{font-size:12px;line-height:1.25}',
       '#panel-edit .edit-mode-card span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}',
       '#panel-edit .edit-mode-summary{min-height:20px;margin:5px 0 8px;color:var(--muted);font-size:13px;line-height:1.4}',
-      '#panel-edit .edit-preset-block{margin:8px 0 10px}',
+      '#panel-edit .edit-preset-block{margin:4px 0 4px}',
       '#panel-edit .edit-preset-head{align-items:flex-start;flex-direction:column;gap:2px}',
-      '#panel-edit .edit-presets{display:flex;gap:7px;overflow-x:auto;padding:2px 0 7px;scroll-snap-type:x proximity}',
-      '#panel-edit .edit-presets>*{flex:0 0 auto;min-height:44px;scroll-snap-align:start}',
-      '#panel-edit #editPrompt{min-height:96px;padding:11px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text)}',
+      '#panel-edit .edit-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;overflow:visible;padding:2px 0 7px}',
+      '#panel-edit .edit-presets>*{min-width:0;min-height:44px;padding:5px 4px;font-size:12px;line-height:1.25;white-space:normal}',
+      '#panel-edit #editPrompt{min-height:72px;padding:11px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--text)}',
       '#panel-edit #editPrompt:focus{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 22%,transparent);outline-offset:1px}',
       '#panel-edit .edit-settings-details{margin:8px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}',
       '#panel-edit .edit-settings-details>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;cursor:pointer;list-style:none}',
@@ -473,9 +495,9 @@
       '#panel-edit .edit-settings-details[open]>summary{margin:0 -9px 8px;border-bottom:1px solid var(--line)}',
       '#panel-edit .edit-settings-details .field{margin:8px 0}',
       '.edit-workbench .edit-proof-board .edit-preview-head{min-height:56px;padding:10px 14px}',
-      '.edit-workbench .edit-proof-board .edit-stage{min-height:330px;height:clamp(330px,34vw,430px);display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,var(--surface),var(--surface-2))}',
-      '.edit-workbench .edit-empty-compare{box-sizing:border-box;width:100%;max-width:900px;min-height:260px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}',
-      '.edit-workbench .edit-empty-side{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px dashed var(--line-2);border-radius:10px;background:var(--surface-2);color:var(--muted)}',
+      '.edit-workbench .edit-proof-board .edit-stage{min-height:360px;height:clamp(360px,36vw,520px);display:flex;align-items:center;justify-content:center;padding:14px;background:var(--surface)}',
+      '.edit-workbench .edit-empty-compare{box-sizing:border-box;width:100%;max-width:1000px;min-height:330px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}',
+      '.edit-workbench .edit-empty-side{min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px dashed var(--line-2);border-radius:6px;background:var(--surface-2);color:var(--muted)}',
       '.edit-workbench .edit-empty-side>span{font-size:27px;color:var(--accent)}.edit-workbench .edit-empty-side b{font-size:15px;color:var(--text)}.edit-workbench .edit-empty-side small{font-size:13px}',
       '.edit-workbench .edit-empty-side:has(.edit-empty-source-image){position:relative;overflow:hidden;border-style:solid;background:#e7dfd4}',
       '.edit-workbench .edit-empty-source-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
@@ -484,7 +506,8 @@
       '.edit-workbench .edit-proof-board .edit-statusbar{min-height:44px;padding:8px 14px;flex-wrap:wrap}',
       '#panel-edit .edit-preview-actions{padding:9px 12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}',
       '#panel-edit .edit-preview-actions>*{min-height:44px}',
-      '@media(max-width:980px){#panel-edit .edit-workbench{grid-template-columns:minmax(0,1fr);grid-template-areas:"refs" "editor" "proof";gap:11px}#panel-edit #editPanel{position:static}.edit-workbench .edit-proof-board .edit-stage{height:auto;min-height:290px}.edit-workbench .edit-empty-compare{min-height:230px}.edit-workbench .edit-empty-side{min-height:180px}}',
+      '@media(max-width:980px){#panel-edit .edit-workbench{grid-template-columns:minmax(0,1fr);grid-template-areas:"editor" "proof";gap:11px}#panel-edit #editPanel{position:static}.edit-workbench .edit-proof-board .edit-stage{height:auto;min-height:290px}.edit-workbench .edit-empty-compare{min-height:230px}.edit-workbench .edit-empty-side{min-height:180px}}',
+      '@media(max-width:360px){#panel-edit .edit-presets{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#panel-edit .edit-presets>*{font-size:11px;padding-inline:2px}}',
       '@media(max-width:420px){#panel-edit #editReferenceStrip{padding:12px 11px 8px}#panel-edit .edit-panel-head{padding:9px 11px}#panel-edit .edit-panel-body{padding:7px 11px 11px}#panel-edit .edit-mode-grid{gap:4px}#panel-edit .edit-mode-card{min-height:52px;padding:6px 2px}#panel-edit .edit-mode-card strong{font-size:11px}.edit-workbench .edit-proof-board .edit-stage{min-height:240px;padding:9px}.edit-workbench .edit-empty-compare{min-height:205px;gap:5px;padding:7px}.edit-workbench .edit-empty-side{min-height:165px}.edit-workbench .edit-empty-side small{font-size:12px;text-align:center}#panel-edit .edit-preview-actions{padding:8px 9px;gap:6px}#panel-edit .edit-preview-actions>*{font-size:13px;padding-inline:5px}}',
       '@media(prefers-reduced-motion:reduce){#panel-edit .edit-presets{scroll-behavior:auto}}'
     ].join('\n');
@@ -1088,8 +1111,8 @@
       // 另建一份 objectURL：使用者之後移除縮圖也不會讓對比圖失效。
       beforeUrl: URL.createObjectURL(beforeBlob)
     };
-    compareOn = false;
-    if (compareBtn) { compareBtn.setAttribute('aria-pressed', 'false'); }
+    compareOn = Boolean(lastResult.beforeUrl);
+    if (compareBtn) { compareBtn.setAttribute('aria-pressed', compareOn ? 'true' : 'false'); }
     renderResult();
     var dataUrl = mapped.image;
     var blob;
