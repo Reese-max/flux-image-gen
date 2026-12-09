@@ -2140,9 +2140,29 @@ function refreshProvider(){
   });
 }
 
+function initEditWorkbenchExtras(){
+  var source = el('editPresets'), quick = el('editPresetQuick');
+  if(source && quick){
+    var renderQuick = function(){
+      quick.innerHTML = '';
+      Array.prototype.slice.call(source.querySelectorAll('.edit-preset'), 0, 2).forEach(function(original){
+        var proxy = document.createElement('button');
+        proxy.type = 'button'; proxy.className = 'edit-preset edit-preset-preview';
+        proxy.textContent = original.textContent;
+        proxy.setAttribute('aria-label', original.getAttribute('aria-label') || original.textContent);
+        proxy.addEventListener('click', function(){ original.click(); });
+        quick.appendChild(proxy);
+      });
+    };
+    new MutationObserver(renderQuick).observe(source, { childList:true });
+    renderQuick();
+  }
+}
+
 document.addEventListener('DOMContentLoaded', function(){
   registerServiceWorker();
   initGenerationWorkspace();
+  initEditWorkbenchExtras();
   setGenerationState('idle');
   refreshProvider();
   el('go').addEventListener('click', generate);
