@@ -2300,24 +2300,23 @@ window.addEventListener('unhandledrejection', function(event){
 (function floatEditActionWhenOutOfView(){
   var panel = document.getElementById('panel-edit');
   var button = document.getElementById('editGo');
-  if(!panel || !button || !window.IntersectionObserver){ return; }
-  var visible = true;
-  var activeTab = !panel.hidden;
+  var prompt = document.getElementById('editPrompt');
+  if(!panel || !button){ return; }
   function update(){
     var mobile = window.matchMedia('(max-width: 980px)').matches;
     var enabled = !button.disabled && button.getAttribute('aria-disabled') !== 'true';
-    button.classList.toggle('is-floating', mobile && activeTab && enabled && !visible);
+    var editingPrompt = !!prompt && document.activeElement === prompt;
+    var wasFloating = button.classList.contains('is-floating');
+    if(wasFloating){ button.classList.remove('is-floating'); }
+    var rect = button.getBoundingClientRect();
+    var visible = rect.bottom > 0 && rect.top < window.innerHeight;
+    button.classList.toggle('is-floating', mobile && !panel.hidden && enabled && !visible && !editingPrompt);
   }
-  var intersection = new IntersectionObserver(function(entries){
-    visible = !!(entries[0] && entries[0].isIntersecting);
-    update();
-  }, {threshold:0});
-  intersection.observe(button);
-  new MutationObserver(function(records){
-    records.forEach(function(record){ if(record.target === panel && record.attributeName === 'hidden'){ activeTab = !panel.hidden; } });
-    update();
-  }).observe(panel,{attributes:true,attributeFilter:['hidden']});
-  new MutationObserver(update).observe(button,{attributes:true,attributeFilter:['disabled','aria-disabled']});
   window.addEventListener('resize',update,{passive:true});
+  window.addEventListener('scroll',update,{passive:true,capture:true});
+  document.addEventListener('scroll',update,{passive:true,capture:true});
+  document.addEventListener('focusin',update,true);
+  document.addEventListener('focusout',update,true);
+  document.addEventListener('input',update,true);
   update();
 })();
