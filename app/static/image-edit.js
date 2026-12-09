@@ -404,21 +404,31 @@
     settings.appendChild(settingsHead);
     settingNodes = [panel.querySelector('.composer-options'), panel.querySelector('.segmented-field'), strengthHint, byId('editKeepHead'), keepEl];
     settingNodes.forEach(function (node) { if (node) { settings.appendChild(node); } });
-    if (promptEl) { promptEl.insertAdjacentElement('afterend', settings); }
     var promptControls = goBtn && goBtn.closest('.prompt-controls');
     var productControls = byId('editProductControls');
-    if (productControls && promptControls) {
-      productControls.insertAdjacentElement('afterend', promptControls);
-      promptControls.insertAdjacentElement('beforebegin', settings);
+    var promptLabel = byId('editPromptLabel');
+    var completePromptBtn = byId('editCompletePrompt');
+    if (promptLabel && modeGrid && modeSummary) {
+      var modeControls = document.createElement('div');
+      modeControls.className = 'edit-mode-controls';
+      modeControls.appendChild(modeGrid);
+      modeControls.appendChild(modeSummary);
+      promptLabel.insertAdjacentElement('beforebegin', modeControls);
     }
     var presetBlock = panel.querySelector('.edit-preset-block');
-    if (modeGrid && modeSummary && presetBlock && promptControls) {
+    if (productControls && promptLabel) { promptLabel.insertAdjacentElement('beforebegin', productControls); }
+    if (promptControls && promptEl) {
+      promptEl.insertAdjacentElement('afterend', promptControls);
+      if (goBtn && completePromptBtn) { promptControls.insertBefore(goBtn, promptControls.firstChild); }
+      promptControls.insertAdjacentElement('afterend', settings);
+    } else if (promptEl) {
+      promptEl.insertAdjacentElement('afterend', settings);
+    }
+    if (presetBlock && settings) {
       var optionalControls = document.createElement('div');
       optionalControls.className = 'edit-optional-controls';
-      optionalControls.appendChild(modeGrid);
-      optionalControls.appendChild(modeSummary);
       optionalControls.appendChild(presetBlock);
-      promptControls.insertAdjacentElement('afterend', optionalControls);
+      settings.insertAdjacentElement('afterend', optionalControls);
     }
 
     function updateSettingsSummary() {
@@ -472,7 +482,10 @@
       '#panel-edit .edit-panel-head .section-kicker,#panel-edit .edit-reference-head .section-kicker{display:none}',
       '#panel-edit .edit-panel-body,#panel-edit .prompt-tool{min-width:0;width:100%;box-sizing:border-box}#panel-edit .prompt-tool{grid-template-columns:minmax(0,1fr)}#panel-edit .prompt-tool>*{min-width:0;max-width:100%}',
       '#panel-edit .edit-panel-body{padding:8px 14px 14px}',
+      '#panel-edit .edit-availability-status.done{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}',
+      '#panel-edit .edit-mode-controls{margin:0 0 10px}',
       '#panel-edit .edit-optional-controls{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}',
+      '#panel-edit .prompt-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}#panel-edit #editGo{grid-column:1;grid-row:1;min-height:48px}#panel-edit #editCompletePrompt{grid-column:2;grid-row:1;min-height:44px;border-color:transparent;background:transparent;color:var(--muted);font-size:13px;padding-inline:8px}',
       '#panel-edit .section-heading[hidden]{display:none}',
       '#panel-edit .edit-mode-grid{display:grid;width:100%;max-width:100%;min-width:0;box-sizing:border-box;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}',
       '#panel-edit .edit-mode-card{min-width:0;min-height:44px;padding:4px 3px;gap:3px;justify-items:center;text-align:center}',
