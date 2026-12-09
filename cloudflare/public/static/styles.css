@@ -4359,3 +4359,15 @@ body:has(#panel-edit:not([hidden])) .topbar .pill span:last-child { overflow: hi
  #panel-edit .advanced-settings > summary { min-height:40px; }
  #panel-edit .edit-preset-details > summary { min-height:36px; }
 }
+@media(max-width:980px) {
+  #panel-edit #editGo.is-floating {
+    position:fixed !important;
+    left:12px !important;
+    right:12px !important;
+    bottom:max(12px, env(safe-area-inset-bottom)) !important;
+    width:calc(100% - 24px) !important;
+    min-height:52px !important;
+    z-index:120 !important;
+    box-shadow:0 8px 26px rgb(23 23 21 / 24%) !important;
+  }
+}

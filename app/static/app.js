@@ -2295,3 +2295,29 @@ window.addEventListener('error', function(event){
 window.addEventListener('unhandledrejection', function(event){
   reportClientError(event.reason, { type: 'unhandledrejection' });
 });
+
+/* Keep the primary action reachable on a phone while the result is in view. */
+(function floatEditActionWhenOutOfView(){
+  var panel = document.getElementById('panel-edit');
+  var button = document.getElementById('editGo');
+  if(!panel || !button || !window.IntersectionObserver){ return; }
+  var visible = true;
+  var activeTab = !panel.hidden;
+  function update(){
+    var mobile = window.matchMedia('(max-width: 980px)').matches;
+    var enabled = !button.disabled && button.getAttribute('aria-disabled') !== 'true';
+    button.classList.toggle('is-floating', mobile && activeTab && enabled && !visible);
+  }
+  var intersection = new IntersectionObserver(function(entries){
+    visible = !!(entries[0] && entries[0].isIntersecting);
+    update();
+  }, {threshold:0});
+  intersection.observe(button);
+  new MutationObserver(function(records){
+    records.forEach(function(record){ if(record.target === panel && record.attributeName === 'hidden'){ activeTab = !panel.hidden; } });
+    update();
+  }).observe(panel,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(update).observe(button,{attributes:true,attributeFilter:['disabled','aria-disabled']});
+  window.addEventListener('resize',update,{passive:true});
+  update();
+})();
