@@ -98,6 +98,66 @@ test('edit toolkit emits one receipt-ready history event and preserves provenanc
   assert.equal(emitted[1].detail.provenanceInputs[0].submitted_sha256, hash('submitted-png'));
 });
 
+test('collapsed edit settings summary lists the pressed keep options and follows later toggles', () => {
+  const nodes = new Map();
+  const summaryText = { textContent: '' };
+  function element(tag) {
+    const el = {
+      tag, value: '', textContent: '', disabled: false, children: [], childNodes: [], handlers: {}, parent: null,
+      classList: { add() {}, remove() {}, toggle() {} }, style: { setProperty() {} },
+      setAttribute() {}, removeAttribute() {}, closest() { return null; }, focus() {},
+      querySelector(selector) { return tag === 'summary' && selector === 'span' ? summaryText : null; },
+      querySelectorAll() { return []; },
+      appendChild(child) { child.parent = this; this.children.push(child); this.childNodes.push(child); return child; },
+      insertBefore(child) { return this.appendChild(child); },
+      insertAdjacentElement(where, child) { return child; },
+      addEventListener(name, callback) { this.handlers[name] = callback; },
+      getContext() { return { drawImage() {} }; },
+    };
+    // renderKeepOptions 靠 innerHTML = '' 清掉舊按鈕再重畫。
+    Object.defineProperty(el, 'innerHTML', { get() { return ''; }, set() { this.children = []; this.childNodes = []; } });
+    return el;
+  }
+  function byId(id) {
+    if (!nodes.has(id)) nodes.set(id, element('div'));
+    return nodes.get(id);
+  }
+  const workspace = element('div');
+  const preview = element('div');
+  workspace.querySelector = selector => (selector === '.edit-preview-panel' ? preview : null);
+  byId('editPanel').closest = selector => (selector === '.edit-workspace' ? workspace : null);
+  byId('editPromptStyle').options = [{ textContent: '維持原風格' }];
+  byId('editPromptStyle').selectedIndex = 0;
+  const context = vm.createContext({
+    Blob, FormData, Uint8Array, atob,
+    URL: { createObjectURL: () => 'blob:edit', revokeObjectURL() {} },
+    navigator: {}, window: { addEventListener() {} },
+    document: {
+      // 工作台尚未掛載時 #editReferenceStrip 不存在；其餘元素都用假節點。
+      getElementById: id => (id === 'editReferenceStrip' ? null : byId(id)),
+      querySelectorAll: () => [], createElement: element, head: element('head'),
+    },
+  });
+  vm.runInContext(fs.readFileSync(scriptPath, 'utf8'), context, { filename: scriptPath });
+
+  // 模擬瀏覽器的冒泡：點到按鈕時，按鈕自己的 handler 先跑，再往上到 #editKeep 等祖先。
+  function click(target) {
+    for (let node = target; node; node = node.parent) {
+      if (node.handlers.click) node.handlers.click({ target });
+    }
+  }
+  const keepChip = label => byId('editKeep').children.find(chip => chip.textContent === label);
+
+  assert.equal(summaryText.textContent, '維持原風格 · 適中', 'no keep option is pressed at startup');
+  click(keepChip('臉部'));
+  click(keepChip('構圖'));
+  assert.equal(summaryText.textContent, '維持原風格 · 適中 · 保留臉部、構圖');
+  click(keepChip('臉部'));
+  assert.equal(summaryText.textContent, '維持原風格 · 適中 · 保留構圖');
+  click(keepChip('構圖'));
+  assert.equal(summaryText.textContent, '維持原風格 · 適中', 'releasing every keep option drops the 保留 part');
+});
+
 test('computeResizeDims shrinks large images to fit under the cap on the long edge', () => {
   const E = loadImageEdit();
   assertDims(E.computeResizeDims(1600, 900, 511), 511, 287);

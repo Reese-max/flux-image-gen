@@ -614,7 +614,7 @@ def test_service_worker_static_cache_is_safe():
     assert "'/generate'" not in service_worker_js
     assert '"/generate"' not in service_worker_js
     assert "caches.delete" in service_worker_js
-    assert "ai-image-generator-pwa-v47" in service_worker_js
+    assert "ai-image-generator-pwa-v48" in service_worker_js
     # HTML 與靜態資產都 network-first，避免新版 HTML 搭配舊版 JS。
     assert "return network.then(function(response){ return response || cached; });" in service_worker_js
     assert "return cached || network;" not in service_worker_js
@@ -1078,6 +1078,31 @@ def test_edit_panel_keeps_mode_relevant_controls_out_of_the_fold():
     assert "用縮圖下方的選單改" in image_edit_js
 
 
+def test_edit_status_hides_only_non_actionable_messages_on_desktop():
+    """桌機（≥981px）只能藏「不需要使用者處理」的狀態；失敗與警告要看得到。
+
+    先前 @media(min-width:981px) 把整條 .edit-availability-status 縮成 1px 並 clip，
+    連圖片無法處理、歷史參考圖失效這類 fail 訊息都看不見，補救說明只寫在那裡。
+    成功（done）訊息在桌機刻意不顯示，由 image-edit.js 注入的樣式維持隱藏。
+    """
+    styles = read_static("styles.css")
+    image_edit_js = read_static("image-edit.js")
+    desktop = re.search(
+        r"@media\(min-width:981px\) \{\n #panel-edit \.edit-preset-block > \.edit-preset-head[\s\S]*?\n\}",
+        styles,
+    ).group(0)
+    hide_rule = re.search(r"#panel-edit \.edit-availability-status([^{]*)\{([^}]*)\}", desktop)
+
+    assert hide_rule, "桌機區塊應該還有隱藏非必要狀態的規則"
+    assert hide_rule.group(1).strip() == ":not(.fail):not(.warn)"
+    assert "clip:rect(0,0,0,0)" in hide_rule.group(2)
+    # 成功訊息維持隱藏（不分寬度）。
+    assert "#panel-edit .edit-availability-status.done{position:absolute" in image_edit_js
+    # 部分失敗／超量略過是警告，要走 warn 才會在桌機看得到。
+    assert "張無法處理，已略過', 'warn')" in image_edit_js
+    assert "張，多的已略過', 'warn')" in image_edit_js
+
+
 def test_workspace_canvas_viewport_is_wired_without_duplicate_library():
     html = read_static("index.html")
     history_wall_js = read_static("history-wall.js")
@@ -1450,6 +1475,32 @@ def test_history_search_filters_tags_and_favorites_are_wired():
         r"@media \(max-width: 760px\)\s*\{[\s\S]*?\.history-filters\s*\{\s*grid-template-columns:\s*1fr",
         styles,
     )
+
+
+def test_history_advanced_filters_expand_to_full_row_and_keep_88px_slot_only_when_collapsed():
+    """展開篩選時面板要佔整列寬；88px／第二欄的版位只屬於收合狀態。
+
+    history-wall.js 注入的 361–760px 規則先前對所有狀態都設 grid-column:2 與
+    width:88px，蓋掉 styles.css 的 `.history-advanced-filters[open]`，展開後的下拉、
+    日期欄與勾選框全擠在 88px 裡；761px 以上同樣被 grid-column:2 + justify-self:start 卡住。
+    """
+    history_wall_js = read_static("history-wall.js")
+    styles = read_static("styles.css")
+    prefix = re.escape("body:has(#panel-history:not([hidden])) #historyFilters .history-advanced-filters")
+    placed = [
+        (match.group(1), match.group(2))
+        for match in re.finditer(prefix + r"([^{]*)\{([^}]*)\}", history_wall_js)
+        if "grid-column:2" in match.group(2)
+    ]
+
+    # 一條 361–760px（88px 窄欄）、一條 761px 以上（第二欄、靠左）。
+    assert len(placed) == 2
+    for selector_tail, _body in placed:
+        assert selector_tail == ":not([open])", "第二欄／88px 版位只能套在收合狀態"
+    assert any("width:88px" in body for _tail, body in placed)
+    assert any("justify-self:start" in body for _tail, body in placed)
+    # 展開時交還給樣式表原本的整列規則。
+    assert ".history-advanced-filters[open] { grid-column: 1 / -1; }" in styles
 
 
 def test_app_exposes_generation_helpers_for_feature_scripts():

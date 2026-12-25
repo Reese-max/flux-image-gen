@@ -4355,7 +4355,7 @@ body:has(#panel-edit:not([hidden])) .topbar .pill span:last-child { overflow: hi
 @media(min-width:981px) {
  #panel-edit .edit-preset-block > .edit-preset-head { flex-direction:row !important; align-items:center; gap:8px; margin-bottom:4px; }
  #panel-edit .edit-preset-block > .edit-preset-head small { font-size:11px; white-space:nowrap; }
- #panel-edit .edit-availability-status { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+ #panel-edit .edit-availability-status:not(.fail):not(.warn) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
  #panel-edit .advanced-settings > summary { min-height:40px; }
  #panel-edit .edit-preset-details > summary { min-height:36px; }
 }

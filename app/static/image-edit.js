@@ -433,9 +433,7 @@
 
     function updateSettingsSummary() {
       var selectedStyle = styleSelect && styleSelect.options[styleSelect.selectedIndex] ? styleSelect.options[styleSelect.selectedIndex].textContent : '維持原風格';
-      var selectedKeep = keepEl ? Array.prototype.slice.call(keepEl.querySelectorAll('input:checked')).map(function (input) {
-        var label = input.closest('label'); return label ? label.textContent.trim() : '';
-      }).filter(Boolean) : [];
+      var selectedKeep = currentKeepList().map(function (key) { return KEEP_OPTIONS[key].label; });
       if (settingsText) { settingsText.textContent = selectedStyle + ' · ' + (strengthValue ? strengthValue.textContent : '適中') + (selectedKeep.length ? ' · 保留' + selectedKeep.join('、') : ''); }
     }
     panel.addEventListener('change', updateSettingsSummary);
@@ -527,6 +525,7 @@
     document.head.appendChild(styleTag);
     if (styleSelect) { styleSelect.addEventListener('change', updateSettingsSummary); }
     if (strengthSlider) { strengthSlider.addEventListener('input', updateSettingsSummary); }
+    if (keepEl) { keepEl.addEventListener('click', updateSettingsSummary); }
   }
   var PROVIDER_HINT = '輸入圖片會在瀏覽器中先縮小後送出';
   var EDIT_MODE_COPY = {
@@ -853,9 +852,9 @@
       if (failed && !selected.length) {
         setStatus('圖片都無法處理，請換有效的影像檔', 'fail');
       } else if (failed) {
-        setStatus('有 ' + failed + ' 張無法處理，已略過', '');
+        setStatus('有 ' + failed + ' 張無法處理，已略過', 'warn');
       } else if (dropped) {
-        setStatus('超過 ' + MAX_EDIT_IMAGES + ' 張，多的已略過', '');
+        setStatus('超過 ' + MAX_EDIT_IMAGES + ' 張，多的已略過', 'warn');
       } else {
         setStatus('已加入 ' + selected.length + ' / ' + MAX_EDIT_IMAGES + ' 張參考圖，接著輸入改圖指令', 'done');
       }
