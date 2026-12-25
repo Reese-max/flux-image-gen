@@ -29,7 +29,7 @@ test('edit toolkit emits one receipt-ready history event and preserves provenanc
     return {
       value: '', textContent: '', innerHTML: '', disabled: false, children: [], handlers: {},
       classList: { add() {}, remove() {}, toggle() {} }, style: { setProperty() {} },
-      setAttribute() {}, removeAttribute() {}, closest() { return null; }, focus() {},
+      setAttribute() {}, removeAttribute() {}, closest() { return null; }, querySelector() { return null; }, focus() {},
       appendChild(child) { this.children.push(child); },
       addEventListener(name, callback) { this.handlers[name] = callback; },
       getContext() { return { drawImage() {} }; },
