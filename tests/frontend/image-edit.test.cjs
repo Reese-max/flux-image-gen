@@ -21,15 +21,19 @@ function assertDims(d, width, height) {
   assert.equal(d.height, height);
 }
 
-test('edit toolkit emits one receipt-ready history event and preserves provenance when reusing its result', async () => {
+// 用假節點把整個改圖分頁跑起來；reply 是 /edit 下一次的回應。
+function editPage() {
   const { createHash, webcrypto } = require('node:crypto');
   const emitted = [];
+  const scrolled = [];
+  const toasts = [];
   const nodes = new Map();
   function element() {
     return {
       value: '', textContent: '', innerHTML: '', disabled: false, children: [], handlers: {},
-      classList: { add() {}, remove() {}, toggle() {} }, style: { setProperty() {} },
-      setAttribute() {}, removeAttribute() {}, closest() { return null; }, focus() {},
+      getBoundingClientRect() { return { top: 2000, bottom: 2400 }; }, scrollIntoView() { scrolled.push(this); },
+      classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }, style: { setProperty() {} },
+      setAttribute() {}, removeAttribute() {}, closest() { return null; }, querySelector() { return null; }, focus() {},
       appendChild(child) { this.children.push(child); },
       addEventListener(name, callback) { this.handlers[name] = callback; },
       getContext() { return { drawImage() {} }; },
@@ -43,10 +47,13 @@ test('edit toolkit emits one receipt-ready history event and preserves provenanc
   const output = 'data:image/png;base64,' + Buffer.from('edited-image').toString('base64');
   const hash = value => createHash('sha256').update(value).digest('hex');
   let urlCount = 0;
+  const reply = {};
   const context = vm.createContext({
     Blob, FormData, Uint8Array, atob, crypto: webcrypto,
     URL: { createObjectURL: () => 'blob:edit-' + (++urlCount), revokeObjectURL() {} },
-    navigator: {}, window: { addEventListener() {} },
+    navigator: { clipboard: { writeText: async () => {} } }, window: { addEventListener() {} },
+    innerHeight: 844, matchMedia: query => ({ matches: query.includes('max-width') }),
+    ImageGenApp: { showToast: (...args) => toasts.push(args) },
     CustomEvent: function (type, init) { this.type = type; this.detail = init.detail; },
     Image: class {
       constructor() { this.naturalWidth = 900; this.naturalHeight = 700; }
@@ -61,20 +68,35 @@ test('edit toolkit emits one receipt-ready history event and preserves provenanc
       inspectCredentials: async () => ({ status: 'absent' }),
     },
     ElapsedTimer: { start: () => ({ stop: () => '0.1' }) },
-    fetch: async url => url === '/edit'
-      ? { ok: true, status: 200, json: async () => ({ image: output, provider: 'workers-ai', model: 'actual-edit-model', providerProvenance: { model_id: 'actual-edit-model' } }) }
-      : { blob: async () => new Blob(['edited-image']) },
+    FailureAdvice: { getAdvice: code => ({ title: 'advice for ' + code, steps: ['step'] }) },
+    fetch: async url => {
+      if (url !== '/edit') throw new Error('blocked by the CSP: ' + url.slice(0, 30));
+      return { ok: true, status: 200, json: async () => ({ image: output, provider: 'workers-ai', model: 'actual-edit-model', providerProvenance: { model_id: 'actual-edit-model' } }), ...reply };
+    },
   });
   vm.runInContext(fs.readFileSync(scriptPath, 'utf8'), context, { filename: scriptPath });
   async function settle() {
     for (let i = 0; i < 20; i++) await new Promise(resolve => setImmediate(resolve));
   }
+  return { context, byId, settle, emitted, scrolled, toasts, hash, reply };
+}
+
+test('edit toolkit emits one receipt-ready history event and preserves provenance when reusing its result', async () => {
+  const { byId, settle, emitted, scrolled, toasts, hash } = editPage();
+  byId('editGo').handlers.click();
+  assert.deepEqual(scrolled, [byId('editStatus')], 'a refused submit must bring the off-screen reason into view');
   byId('editFiles').files = [new Blob(['original-image'])];
   byId('editFiles').handlers.change();
   await settle();
   byId('editPrompt').value = 'change the background';
   byId('editGo').handlers.click();
+  assert.equal(scrolled.at(-1), byId('editStage'), 'a phone must follow the running edit');
+  scrolled.length = 0;
   await settle();
+  assert.deepEqual(scrolled, [byId('editStage')], 'a phone must end on the result');
+  byId('editCopyPrompt').handlers.click();
+  await settle();
+  assert.deepEqual(toasts, [['已複製完整改圖指令', 'done']]);
   assert.equal(emitted.length, 1);
   const first = emitted[0].detail;
   assert.equal(emitted[0].type, 'imagegen:generated');
@@ -96,6 +118,116 @@ test('edit toolkit emits one receipt-ready history event and preserves provenanc
   assert.equal(emitted.length, 2);
   assert.equal(emitted[1].detail.provenanceInputs[0].original_sha256, hash('edited-image'));
   assert.equal(emitted[1].detail.provenanceInputs[0].submitted_sha256, hash('submitted-png'));
+});
+
+test('the outcome of an edit is brought into view, but never under the user', async () => {
+  const { context, byId, settle, scrolled, reply } = editPage();
+  const at = (id, top, bottom) => { byId(id).getBoundingClientRect = () => ({ top, bottom }); };
+  async function edit() {
+    byId('editGo').handlers.click();
+    scrolled.length = 0; // 只看結束時的捲動
+    await settle();
+  }
+
+  at('editStatus', 500, 530);
+  byId('editGo').handlers.click();
+  assert.deepEqual(scrolled, [], 'the reason is in view already');
+  at('editGo', 480, 532);
+  byId('editGo').classList.contains = name => name === 'is-floating';
+  byId('editGo').handlers.click();
+  assert.deepEqual(scrolled, [byId('editStatus')], 'a reason behind the floating button is not in view');
+
+  byId('editFiles').files = [new Blob(['original-image'])];
+  byId('editFiles').handlers.change();
+  await settle();
+  byId('editPrompt').value = 'change the background';
+
+  context.document.activeElement = byId('editPrompt');
+  await edit();
+  assert.deepEqual(scrolled, [], 'the page must not move while the next prompt is being typed');
+  context.document.activeElement = null;
+
+  let comeBack;
+  context.MutationObserver = class { constructor(callback) { comeBack = () => callback([], this); } observe() {} disconnect() {} };
+  byId('panel-edit').hidden = true;
+  await edit();
+  assert.deepEqual(scrolled, []);
+  comeBack();
+  assert.deepEqual(scrolled, [byId('editStage')], 'the result of an edit that ended behind another tab is shown on return');
+  byId('panel-edit').hidden = false;
+
+  context.matchMedia = () => ({ matches: false });
+  at('editStage', -100, 300);
+  await edit();
+  assert.deepEqual(scrolled, [], 'two columns: most of the result is in view');
+  at('editStage', -300, 100);
+  await edit();
+  assert.deepEqual(scrolled, [byId('editStage')], 'two columns: a long editor pushed the result out of view');
+
+  Object.assign(reply, { ok: false, status: 422, json: async () => ({ error: 'the real reason', code: 'prompt_blocked' }) });
+  await edit();
+  const advice = byId('editStage').children.at(-1);
+  assert.deepEqual(advice.children.slice(0, 2).map(line => line.textContent), ['the real reason', 'advice for prompt_blocked']);
+});
+
+test('collapsed edit settings summary lists the pressed keep options and follows later toggles', () => {
+  const nodes = new Map();
+  const summaryText = { textContent: '' };
+  function element(tag) {
+    const el = {
+      tag, value: '', textContent: '', disabled: false, children: [], childNodes: [], handlers: {}, parent: null,
+      classList: { add() {}, remove() {}, toggle() {} }, style: { setProperty() {} },
+      setAttribute() {}, removeAttribute() {}, closest() { return null; }, focus() {},
+      querySelector(selector) { return tag === 'summary' && selector === 'span' ? summaryText : null; },
+      querySelectorAll() { return []; },
+      appendChild(child) { child.parent = this; this.children.push(child); this.childNodes.push(child); return child; },
+      insertBefore(child) { return this.appendChild(child); },
+      insertAdjacentElement(where, child) { return child; },
+      addEventListener(name, callback) { this.handlers[name] = callback; },
+      getContext() { return { drawImage() {} }; },
+    };
+    // renderKeepOptions 靠 innerHTML = '' 清掉舊按鈕再重畫。
+    Object.defineProperty(el, 'innerHTML', { get() { return ''; }, set() { this.children = []; this.childNodes = []; } });
+    return el;
+  }
+  function byId(id) {
+    if (!nodes.has(id)) nodes.set(id, element('div'));
+    return nodes.get(id);
+  }
+  const workspace = element('div');
+  const preview = element('div');
+  workspace.querySelector = selector => (selector === '.edit-preview-panel' ? preview : null);
+  byId('editPanel').closest = selector => (selector === '.edit-workspace' ? workspace : null);
+  byId('editPromptStyle').options = [{ textContent: '維持原風格' }];
+  byId('editPromptStyle').selectedIndex = 0;
+  const context = vm.createContext({
+    Blob, FormData, Uint8Array, atob,
+    URL: { createObjectURL: () => 'blob:edit', revokeObjectURL() {} },
+    navigator: {}, window: { addEventListener() {} },
+    document: {
+      // 工作台尚未掛載時 #editReferenceStrip 不存在；其餘元素都用假節點。
+      getElementById: id => (id === 'editReferenceStrip' ? null : byId(id)),
+      querySelectorAll: () => [], createElement: element, head: element('head'),
+    },
+  });
+  vm.runInContext(fs.readFileSync(scriptPath, 'utf8'), context, { filename: scriptPath });
+
+  // 模擬瀏覽器的冒泡：點到按鈕時，按鈕自己的 handler 先跑，再往上到 #editKeep 等祖先。
+  function click(target) {
+    for (let node = target; node; node = node.parent) {
+      if (node.handlers.click) node.handlers.click({ target });
+    }
+  }
+  const keepChip = label => byId('editKeep').children.find(chip => chip.textContent === label);
+
+  assert.equal(summaryText.textContent, '維持原風格 · 適中', 'no keep option is pressed at startup');
+  click(keepChip('臉部'));
+  click(keepChip('構圖'));
+  assert.equal(summaryText.textContent, '維持原風格 · 適中 · 保留臉部、構圖');
+  click(keepChip('臉部'));
+  assert.equal(summaryText.textContent, '維持原風格 · 適中 · 保留構圖');
+  click(keepChip('構圖'));
+  assert.equal(summaryText.textContent, '維持原風格 · 適中', 'releasing every keep option drops the 保留 part');
 });
 
 test('computeResizeDims shrinks large images to fit under the cap on the long edge', () => {
@@ -291,4 +423,34 @@ test('mapEditResponse surfaces the provider on success and an advice code on fai
   assert.equal(ok.code, '');
   assert.equal(bad.code, 'rate_limited');
   assert.equal(E.mapEditResponse(false, 500, {}).code, 'unknown');
+});
+
+test('the edit button floats as soon as less than half of it is in view', () => {
+  const source = fs.readFileSync(path.resolve(__dirname, '../../app/static/app.js'), 'utf8');
+  const code = source.match(/\(function floatEditActionWhenOutOfView\(\)\{[\s\S]*?\n\}\)\(\);/)[0];
+  const classes = new Set();
+  let top = 200;
+  const button = {
+    disabled: false, getAttribute: () => null, getBoundingClientRect: () => ({ top, bottom: top + 48, height: 48 }),
+    classList: { contains: (c) => classes.has(c), remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) },
+  };
+  const listeners = {};
+  const on = (type, fn) => { listeners[type] = fn; };
+  let enabledAgain;
+  vm.runInNewContext(code, {
+    MutationObserver: class { constructor(fn) { enabledAgain = fn; } observe() {} },
+    window: { innerHeight: 1024, matchMedia: () => ({ matches: true }), addEventListener: on },
+    document: { activeElement: null, addEventListener: on, getElementById: (id) => ({ 'panel-edit': { hidden: false }, editGo: button })[id] || null },
+  });
+  for (const [y, floats] of [[200, false], [-37, true], [-20, false], [1013, true], [990, false], [-60, true]]) {
+    top = y;
+    listeners.scroll();
+    assert.equal(classes.has('is-floating'), floats, `top ${y}`);
+  }
+  button.disabled = true;
+  listeners.scroll();
+  button.disabled = false;
+  assert.equal(classes.has('is-floating'), false);
+  enabledAgain();
+  assert.equal(classes.has('is-floating'), true, 'the button comes back without a scroll event');
 });
