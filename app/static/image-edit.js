@@ -376,8 +376,6 @@
     if (detailCopy.childNodes.length) { details.appendChild(detailCopy); strip.appendChild(details); }
 
     modeGrid = panel.querySelector('.edit-mode-grid');
-    var presetHint = panel.querySelector('.edit-preset-head small');
-    if (presetHint) { presetHint.textContent = '十項皆可直接點選 · 可再修改 · 不消耗額度'; }
     if (modeGrid) {
       modeSummary = document.createElement('p');
       modeSummary.className = 'edit-mode-summary';
@@ -561,6 +559,24 @@
   function setStatus(msg, kind) {
     statusEl.textContent = msg || '';
     statusEl.className = 'status edit-availability-status' + (kind ? ' ' + kind : '');
+    if (kind === 'warn') { toast(msg, kind); }
+  }
+
+  // 成功訊息在狀態列是藏起來的，警告在手機常被縮圖擠到畫面外：另用提示框讓人看到。
+  function toast(msg, kind) {
+    if (root.ImageGenApp) { root.ImageGenApp.showToast(msg, kind); }
+  }
+
+  // 不在畫面內才捲過去。
+  function reveal(node, block) {
+    var box = node.getBoundingClientRect();
+    if (box.top >= 0 && box.bottom <= root.innerHeight) { return; }
+    node.scrollIntoView({ behavior: root.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: block });
+  }
+
+  // 單欄時結果在按鈕下方的畫面外：送出與結束時都帶過去（做法同生成分頁的 revealResultStage）。
+  function revealResult() {
+    if (root.matchMedia('(max-width: 980px)').matches) { reveal(stage.closest('.edit-preview-panel') || stage, 'start'); }
   }
 
   function setPreviewState(state, label) {
@@ -609,6 +625,7 @@
   // 清掉上一張結果並停用下載連結，避免失敗時仍殘留舊圖/可下載舊圖。
   function resetResult() {
     stage.innerHTML = STAGE_PLACEHOLDER;
+    renderSourcePreview();
     stage.classList.remove('has-failure-advice');
     setPreviewState('idle', '等待執行');
     if (dlLink && dlLink._blobUrl) {
@@ -721,6 +738,27 @@
     });
   }
 
+  function renderSourcePreview() {
+    var emptyCompare = stage && stage.querySelector('.edit-empty-compare');
+    var sourceSide = emptyCompare && emptyCompare.querySelector('.edit-empty-side');
+    if (sourceSide) {
+      if (selected.length && selected[0].url) {
+        var sourceImage = document.createElement('img');
+        var sourceLabel = document.createElement('b');
+        sourceImage.src = selected[0].url;
+        sourceImage.alt = '第一張參考圖片預覽';
+        sourceImage.className = 'edit-empty-source-image';
+        sourceLabel.className = 'edit-empty-source-label';
+        sourceLabel.textContent = '原圖';
+        sourceSide.textContent = '';
+        sourceSide.appendChild(sourceImage);
+        sourceSide.appendChild(sourceLabel);
+      } else {
+        sourceSide.innerHTML = '<span aria-hidden="true">▧</span><b>原圖</b><small>加入參考圖片</small>';
+      }
+    }
+  }
+
   function renderThumbs() {
     thumbs.innerHTML = '';
     selected.forEach(function (item, index) {
@@ -795,24 +833,7 @@
       wrap.appendChild(rm);
       thumbs.appendChild(wrap);
     });
-    var emptyCompare = stage && stage.querySelector('.edit-empty-compare');
-    var sourceSide = emptyCompare && emptyCompare.querySelector('.edit-empty-side');
-    if (sourceSide) {
-      if (selected.length && selected[0].url) {
-        var sourceImage = document.createElement('img');
-        var sourceLabel = document.createElement('b');
-        sourceImage.src = selected[0].url;
-        sourceImage.alt = '第一張參考圖片預覽';
-        sourceImage.className = 'edit-empty-source-image';
-        sourceLabel.className = 'edit-empty-source-label';
-        sourceLabel.textContent = '原圖';
-        sourceSide.textContent = '';
-        sourceSide.appendChild(sourceImage);
-        sourceSide.appendChild(sourceLabel);
-      } else {
-        sourceSide.innerHTML = '<span aria-hidden="true">▧</span><b>原圖</b><small>加入參考圖片</small>';
-      }
-    }
+    renderSourcePreview();
     if (referenceCount) {
       referenceCount.textContent = String(selected.length) + ' / ' + String(MAX_EDIT_IMAGES);
       referenceCount.setAttribute('aria-label', '已加入 ' + String(selected.length) + ' 張參考圖，最多 ' + String(MAX_EDIT_IMAGES) + ' 張');
@@ -1245,6 +1266,7 @@
       }
       navigator.clipboard.writeText(text).then(function () {
         setStatus('已複製完整改圖指令', 'done');
+        toast('已複製完整改圖指令', 'done');
       }, function () {
         setStatus('複製失敗，請手動選取指令', 'fail');
       });
@@ -1252,6 +1274,11 @@
   }
 
   goBtn.addEventListener('click', function () {
+    submitEdit();
+    if (!editInFlight) { reveal(statusEl, 'center'); } // 沒送出去：原因寫在狀態列
+  });
+
+  function submitEdit() {
     var elapsedTimer;
     if (editInFlight || restoringHistoryReferences) { return; }
     if (providerAvailable === false) {
@@ -1308,6 +1335,7 @@
     updateGoButton();
     resetResult(); // 送出前先清舊結果，避免失敗時殘留可下載的舊圖
     setPreviewState('busy', '改圖中');
+    revealResult();
     elapsedTimer = root.ElapsedTimer.start({
       onTick: function (seconds) {
         setStatus('AI 改圖中… 已用 ' + seconds + ' 秒', '');
@@ -1352,6 +1380,7 @@
         editInFlight = false;
         updateGoButton();
         goBtn.textContent = '✦ 開始改圖';
+        revealResult();
       });
-  });
+  }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

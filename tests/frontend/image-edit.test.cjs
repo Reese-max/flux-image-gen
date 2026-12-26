@@ -24,10 +24,13 @@ function assertDims(d, width, height) {
 test('edit toolkit emits one receipt-ready history event and preserves provenance when reusing its result', async () => {
   const { createHash, webcrypto } = require('node:crypto');
   const emitted = [];
+  const scrolled = [];
+  const toasts = [];
   const nodes = new Map();
   function element() {
     return {
       value: '', textContent: '', innerHTML: '', disabled: false, children: [], handlers: {},
+      getBoundingClientRect() { return { top: 2000, bottom: 2400 }; }, scrollIntoView() { scrolled.push(this); },
       classList: { add() {}, remove() {}, toggle() {} }, style: { setProperty() {} },
       setAttribute() {}, removeAttribute() {}, closest() { return null; }, querySelector() { return null; }, focus() {},
       appendChild(child) { this.children.push(child); },
@@ -46,7 +49,9 @@ test('edit toolkit emits one receipt-ready history event and preserves provenanc
   const context = vm.createContext({
     Blob, FormData, Uint8Array, atob, crypto: webcrypto,
     URL: { createObjectURL: () => 'blob:edit-' + (++urlCount), revokeObjectURL() {} },
-    navigator: {}, window: { addEventListener() {} },
+    navigator: { clipboard: { writeText: async () => {} } }, window: { addEventListener() {} },
+    innerHeight: 844, matchMedia: query => ({ matches: query.includes('max-width') }),
+    ImageGenApp: { showToast: (...args) => toasts.push(args) },
     CustomEvent: function (type, init) { this.type = type; this.detail = init.detail; },
     Image: class {
       constructor() { this.naturalWidth = 900; this.naturalHeight = 700; }
@@ -69,12 +74,20 @@ test('edit toolkit emits one receipt-ready history event and preserves provenanc
   async function settle() {
     for (let i = 0; i < 20; i++) await new Promise(resolve => setImmediate(resolve));
   }
+  byId('editGo').handlers.click();
+  assert.deepEqual(scrolled, [byId('editStatus')], 'a refused submit must bring the off-screen reason into view');
   byId('editFiles').files = [new Blob(['original-image'])];
   byId('editFiles').handlers.change();
   await settle();
   byId('editPrompt').value = 'change the background';
   byId('editGo').handlers.click();
+  assert.equal(scrolled.at(-1), byId('editStage'), 'a phone must follow the running edit');
+  scrolled.length = 0;
   await settle();
+  assert.deepEqual(scrolled, [byId('editStage')], 'a phone must end on the result');
+  byId('editCopyPrompt').handlers.click();
+  await settle();
+  assert.deepEqual(toasts, [['已複製完整改圖指令', 'done']]);
   assert.equal(emitted.length, 1);
   const first = emitted[0].detail;
   assert.equal(emitted[0].type, 'imagegen:generated');
@@ -351,4 +364,26 @@ test('mapEditResponse surfaces the provider on success and an advice code on fai
   assert.equal(ok.code, '');
   assert.equal(bad.code, 'rate_limited');
   assert.equal(E.mapEditResponse(false, 500, {}).code, 'unknown');
+});
+
+test('the edit button floats as soon as less than half of it is in view', () => {
+  const source = fs.readFileSync(path.resolve(__dirname, '../../app/static/app.js'), 'utf8');
+  const code = source.match(/\(function floatEditActionWhenOutOfView\(\)\{[\s\S]*?\n\}\)\(\);/)[0];
+  const classes = new Set();
+  let top = 200;
+  const button = {
+    disabled: false, getAttribute: () => null, getBoundingClientRect: () => ({ top, bottom: top + 48, height: 48 }),
+    classList: { contains: (c) => classes.has(c), remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) },
+  };
+  const listeners = {};
+  const on = (type, fn) => { listeners[type] = fn; };
+  vm.runInNewContext(code, {
+    window: { innerHeight: 1024, matchMedia: () => ({ matches: true }), addEventListener: on },
+    document: { activeElement: null, addEventListener: on, getElementById: (id) => ({ 'panel-edit': { hidden: false }, editGo: button })[id] || null },
+  });
+  for (const [y, floats] of [[200, false], [-37, true], [-20, false], [1013, true], [990, false], [-60, true]]) {
+    top = y;
+    listeners.scroll();
+    assert.equal(classes.has('is-floating'), floats, `top ${y}`);
+  }
 });

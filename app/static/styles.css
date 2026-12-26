@@ -4152,7 +4152,7 @@ body:has(#panel-edit:not([hidden])) .topbar .pill { max-width: 210px; overflow: 
 body:has(#panel-edit:not([hidden])) .topbar .pill span:last-child { overflow: hidden; text-overflow: ellipsis; }
 #panel-edit .edit-workbench {
   grid-template-columns: minmax(280px, .43fr) minmax(0, 1fr) !important;
-  grid-template-areas: "refs proof" "editor proof" !important;
+  grid-template-areas: "editor proof" !important;
   gap: 12px 18px !important;
   align-items: start !important;
 }
@@ -4181,7 +4181,9 @@ body:has(#panel-edit:not([hidden])) .topbar .pill span:last-child { overflow: hi
 #panel-edit .prompt-controls > .btn { min-height: 46px; }
 #panel-edit .edit-proof-board { min-height: 0; overflow: hidden; }
 #panel-edit .edit-proof-board .edit-preview-head { min-height: 58px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
-#panel-edit .edit-proof-board .edit-stage { height: clamp(380px, 48vw, 680px); min-height: 380px; padding: 18px; background: #F1F3F5; }
+#panel-edit .edit-proof-board .edit-stage { --stage-h: clamp(380px, 48vw, 680px); height: var(--stage-h); min-height: 380px; padding: 18px; background: #F1F3F5; }
+/* 改完預設就是前後對比：圖要縮進固定高度的畫布（扣上下 padding），否則方形與直式的上緣被裁掉又捲不到。 */
+@media (min-width: 981px) { #panel-edit .edit-proof-board .edit-compare-after { max-height: calc(var(--stage-h) - 36px); } }
 #panel-edit .edit-empty-compare { max-width: none; min-height: 0; height: 100%; gap: 12px; padding: 0; border: 0; background: transparent; }
 #panel-edit .edit-empty-side { min-height: 280px; border-color: var(--line-2); border-radius: var(--radius-sm); background: #E8EBEE; }
 #panel-edit .edit-empty-side b { color: var(--text); }
@@ -4205,7 +4207,7 @@ body:has(#panel-edit:not([hidden])) .topbar .pill span:last-child { overflow: hi
   body:has(#panel-edit:not([hidden])) .topbar > .topbar-actions { grid-column: 2; grid-row: 1; }
   body:has(#panel-edit:not([hidden])) .topbar > .topbar-actions .shortcut-hint { display: none; }
   body:has(#panel-edit:not([hidden])) .topbar .pill { max-width: 168px; font-size: 12px; }
-  #panel-edit .edit-workbench { grid-template-columns: minmax(0,1fr) !important; grid-template-areas: "refs" "editor" "proof" !important; gap: 10px !important; }
+  #panel-edit .edit-workbench { grid-template-columns: minmax(0,1fr) !important; grid-template-areas: "editor" "proof" !important; gap: 10px !important; }
   #panel-edit #editReferenceStrip { padding: 12px 14px 10px; }
   #panel-edit #editPanel { position: static; }
   #panel-edit .edit-proof-board .edit-stage { height: auto; min-height: 300px; }
@@ -4367,7 +4369,14 @@ body:has(#panel-edit:not([hidden])) .topbar .pill span:last-child { overflow: hi
     bottom:max(12px, env(safe-area-inset-bottom)) !important;
     width:calc(100% - 24px) !important;
     min-height:52px !important;
-    z-index:120 !important;
+    z-index:60 !important; /* 低於更新通知(70)與彈窗(80)，否則點通知或彈窗會誤送改圖 */
     box-shadow:0 8px 26px rgb(23 23 21 / 24%) !important;
   }
 }
+@media(min-width:721px) and (max-width:980px) {
+  /* 720px 以下頁尾本來就留了空間；這段寬度要自己留，頁尾連結與更新通知才不會被浮動按鈕蓋住。 */
+  body:has(#panel-edit:not([hidden])) { padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 76px); }
+  body:has(#editGo.is-floating) .pwa-update-notice { bottom:calc(env(safe-area-inset-bottom, 0px) + 76px); }
+}
+#panel-edit .edit-settings-details > summary::after, #panel-edit .edit-reference-details > summary::after { content:"＋"; margin-left:auto; }
+#panel-edit .edit-settings-details[open] > summary::after, #panel-edit .edit-reference-details[open] > summary::after { content:"−"; }

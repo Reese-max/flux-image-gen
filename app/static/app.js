@@ -2309,7 +2309,8 @@ window.addEventListener('unhandledrejection', function(event){
     var wasFloating = button.classList.contains('is-floating');
     if(wasFloating){ button.classList.remove('is-floating'); }
     var rect = button.getBoundingClientRect();
-    var visible = rect.bottom > 0 && rect.top < window.innerHeight;
+    var middle = rect.top + rect.height / 2; // 露出不到一半就當成看不到
+    var visible = middle > 0 && middle < window.innerHeight;
     button.classList.toggle('is-floating', mobile && !panel.hidden && enabled && !visible && !editingPrompt);
   }
   window.addEventListener('resize',update,{passive:true});

@@ -614,7 +614,7 @@ def test_service_worker_static_cache_is_safe():
     assert "'/generate'" not in service_worker_js
     assert '"/generate"' not in service_worker_js
     assert "caches.delete" in service_worker_js
-    assert "ai-image-generator-pwa-v48" in service_worker_js
+    assert "ai-image-generator-pwa-v49" in service_worker_js
     # HTML 與靜態資產都 network-first，避免新版 HTML 搭配舊版 JS。
     assert "return network.then(function(response){ return response || cached; });" in service_worker_js
     assert "return cached || network;" not in service_worker_js
@@ -1101,6 +1101,29 @@ def test_edit_status_hides_only_non_actionable_messages_on_desktop():
     # 部分失敗／超量略過是警告，要走 warn 才會在桌機看得到。
     assert "張無法處理，已略過', 'warn')" in image_edit_js
     assert "張，多的已略過', 'warn')" in image_edit_js
+
+
+def test_floating_edit_button_stays_below_notice_and_dialogs():
+    """浮動的「開始改圖」不可疊在更新通知或彈窗上面：點那裡會變成送出改圖、用掉額度。"""
+    styles = read_static("styles.css")
+
+    def z_index(selector):
+        body = re.search(r"(?:^|\n) *" + re.escape(selector) + r" \{([^}]*)\}", styles).group(1)
+        return int(re.search(r"z-index: *(\d+)", body).group(1))
+
+    assert z_index("#panel-edit #editGo.is-floating") < z_index(".pwa-update-notice") < z_index(".modal-backdrop")
+
+
+def test_desktop_compare_image_fits_the_fixed_stage():
+    """桌機結果區高度固定，而改完預設就是前後對比：圖沒有高度上限時，方形與直式的上緣會被裁掉。"""
+    styles = read_static("styles.css")
+
+    assert re.search(r"\.edit-stage \{ --stage-h: [^;]+; height: var\(--stage-h\);[^}]* padding: 18px;", styles)
+    assert re.search(
+        r"@media \(min-width: 981px\) \{ #panel-edit \.edit-proof-board \.edit-compare-after "
+        r"\{ max-height: calc\(var\(--stage-h\) - 36px\); \} \}",
+        styles,
+    )
 
 
 def test_workspace_canvas_viewport_is_wired_without_duplicate_library():
