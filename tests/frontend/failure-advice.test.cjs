@@ -19,6 +19,12 @@ test('getAdvice returns content filtered guidance', () => {
   assert.ok(advice.steps.length >= 2);
 });
 
+test('getAdvice does not suggest a retry for a blocked description', () => {
+  const advice = loadFailureAdvice().getAdvice('prompt_blocked');
+  assert.match(advice.steps.join(' '), /描述改/);
+  assert.doesNotMatch(advice.steps.join(' '), /重試/);
+});
+
 test('getAdvice returns timeout guidance', () => {
   const advice = loadFailureAdvice().getAdvice('timeout');
   assert.match(advice.steps.join(' '), /重試/);

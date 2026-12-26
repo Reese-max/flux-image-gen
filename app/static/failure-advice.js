@@ -36,6 +36,8 @@
     }
   };
 
+  MAP.prompt_blocked = MAP.content_filtered; // 重試沒有用，要改描述
+
   function toText(value) {
     if (value === null || value === undefined) { return ''; }
     return String(value).trim();
