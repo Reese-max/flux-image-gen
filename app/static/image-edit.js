@@ -567,16 +567,22 @@
     if (root.ImageGenApp) { root.ImageGenApp.showToast(msg, kind); }
   }
 
-  // 不在畫面內才捲過去。
+  // 不在畫面內才捲過去；躲在浮動的「開始改圖」後面也算看不到。
   function reveal(node, block) {
     var box = node.getBoundingClientRect();
-    if (box.top >= 0 && box.bottom <= root.innerHeight) { return; }
+    var bottom = goBtn.classList.contains('is-floating') ? goBtn.getBoundingClientRect().top : root.innerHeight;
+    if (box.top >= 0 && box.bottom <= bottom) { return; }
     node.scrollIntoView({ behavior: root.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: block });
   }
 
-  // 單欄時結果在按鈕下方的畫面外：送出與結束時都帶過去（做法同生成分頁的 revealResultStage）。
+  // 送出與結束時把結果帶進畫面（做法同生成分頁的 revealResultStage）：單欄時它在按鈕下方；
+  // 兩欄時編輯區很長也會看不到，露出不到一半才捲。
   function revealResult() {
-    if (root.matchMedia('(max-width: 980px)').matches) { reveal(stage.closest('.edit-preview-panel') || stage, 'start'); }
+    var box = stage.getBoundingClientRect();
+    var shown = Math.min(box.bottom, root.innerHeight) - Math.max(box.top, 0);
+    if (root.matchMedia('(max-width: 980px)').matches || shown < (box.bottom - box.top) / 2) {
+      reveal(stage.closest('.edit-preview-panel') || stage, 'start');
+    }
   }
 
   function setPreviewState(state, label) {
@@ -1113,22 +1119,26 @@
   }
 
   // 失敗時把 FailureAdvice 的可執行步驟渲染在畫布上（與生成分頁同一份文案來源）。
-  function renderFailureAdvice(code) {
+  // reason 是這次失敗的原因：手機捲到這裡時，寫著原因的狀態列在畫面外。
+  function renderFailureAdvice(code, reason) {
     var advice;
-    var box, title, list;
+    var box, why, title, list;
     if (!root.FailureAdvice) { return; }
     advice = root.FailureAdvice.getAdvice(code, {});
     stage.innerHTML = ''; // 換掉 resetResult 放的 placeholder，避免建議疊在空狀態下方
     box = document.createElement('div');
+    why = document.createElement('p');
     title = document.createElement('strong');
     list = document.createElement('ul');
     box.className = 'failure-advice';
+    why.textContent = reason;
     title.textContent = advice.title;
     advice.steps.forEach(function (step) {
       var item = document.createElement('li');
       item.textContent = step;
       list.appendChild(item);
     });
+    box.appendChild(why);
     box.appendChild(title);
     box.appendChild(list);
     stage.classList.add('has-failure-advice');
@@ -1186,8 +1196,7 @@
     reuseBtn.addEventListener('click', function () {
       if (!lastResult) { return; }
       reuseBtn.disabled = true;
-      fetch(lastResult.image)
-        .then(function (resp) { return resp.blob(); })
+      Promise.resolve(dataUrlToBlob(lastResult.image)) // CSP 的 connect-src 不准 fetch(data:)
         .then(prepareReference)
         .then(function (reference) {
           var blob = reference.blob;
@@ -1257,18 +1266,18 @@
     copyPromptBtn.addEventListener('click', function () {
       var text = lastResult ? lastResult.providerPrompt : composeEditPrompt(promptEl.value || '', selected, currentEditOptions());
       if (!text) {
-        setStatus('還沒有可複製的指令', 'fail');
+        setStatus('還沒有可複製的指令', 'warn');
         return;
       }
       if (!navigator.clipboard || !navigator.clipboard.writeText) {
-        setStatus('這個瀏覽器不支援自動複製，請手動選取指令', 'fail');
+        setStatus('這個瀏覽器不支援自動複製，請手動選取指令', 'warn');
         return;
       }
       navigator.clipboard.writeText(text).then(function () {
         setStatus('已複製完整改圖指令', 'done');
         toast('已複製完整改圖指令', 'done');
       }, function () {
-        setStatus('複製失敗，請手動選取指令', 'fail');
+        setStatus('複製失敗，請手動選取指令', 'warn');
       });
     });
   }
@@ -1366,13 +1375,14 @@
         } else {
           setStatus('改圖失敗（耗時 ' + elapsedTimer.stop() + ' 秒）：' + mapped.error, 'fail');
           setPreviewState('error', '改圖失敗');
-          renderFailureAdvice(mapped.code);
+          renderFailureAdvice(mapped.code, mapped.error);
         }
       })
       .catch(function (e) {
-        setStatus('連線失敗（耗時 ' + elapsedTimer.stop() + ' 秒）：' + (e && e.message ? e.message : e), 'fail');
+        var reason = '連線失敗（耗時 ' + elapsedTimer.stop() + ' 秒）：' + (e && e.message ? e.message : e);
+        setStatus(reason, 'fail');
         setPreviewState('error', '連線失敗');
-        renderFailureAdvice('network');
+        renderFailureAdvice('network', reason);
       })
       .then(function () {
         elapsedTimer.stop();
@@ -1380,7 +1390,14 @@
         editInFlight = false;
         updateGoButton();
         goBtn.textContent = '✦ 開始改圖';
-        revealResult();
+        var panel = byId('panel-edit');
+        var image = stage.querySelector('.edit-compare-after');
+        if (panel.hidden) { // 在別的分頁等：切回來再帶去看結果
+          new MutationObserver(function (_, observer) { observer.disconnect(); revealResult(); })
+            .observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+        } else if (document.activeElement !== promptEl) { // 正在打下一句指令就別把畫面捲走
+          Promise.resolve(image && image.decode()).catch(function () {}).then(revealResult); // 圖還沒有高度時捲不到位
+        }
       });
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

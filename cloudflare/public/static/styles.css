@@ -1234,6 +1234,10 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, .idea:focus-visible, 
   text-align: left;
   box-shadow: var(--shadow-sm);
 }
+.failure-advice p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
 .failure-advice strong {
   display: block;
   font-size: 14px;
@@ -4372,6 +4376,8 @@ body:has(#panel-edit:not([hidden])) .topbar .pill span:last-child { overflow: hi
     z-index:60 !important; /* 低於更新通知(70)與彈窗(80)，否則點通知或彈窗會誤送改圖 */
     box-shadow:0 8px 26px rgb(23 23 21 / 24%) !important;
   }
+  /* 提示框不吃點擊，疊在浮動按鈕上時點它會再送一次改圖。 */
+  body:has(#editGo.is-floating) .app-toast { bottom:calc(env(safe-area-inset-bottom, 0px) + 76px); }
 }
 @media(min-width:721px) and (max-width:980px) {
   /* 720px 以下頁尾本來就留了空間；這段寬度要自己留，頁尾連結與更新通知才不會被浮動按鈕蓋住。 */

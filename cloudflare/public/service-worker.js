@@ -6,7 +6,7 @@
   // tests/test_static_ui.py::test_service_worker_cache_version_tracks_static_assets.
   // Change a front-end asset and the test fails until this and CACHE_NAME are both
   // updated — without the bump, returning tabs keep rendering the previous UI.
-  var ASSET_FINGERPRINT = '2192ecc9ec1c';
+  var ASSET_FINGERPRINT = '97e6c8f0dc5c';
   var STATIC_URLS = [
     '/',
     '/static/styles.css',

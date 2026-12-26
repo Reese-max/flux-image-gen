@@ -2319,5 +2319,7 @@ window.addEventListener('unhandledrejection', function(event){
   document.addEventListener('focusin',update,true);
   document.addEventListener('focusout',update,true);
   document.addEventListener('input',update,true);
+  // 改完圖按鈕重新啟用時，不一定會跟著有捲動事件。
+  new MutationObserver(update).observe(button, { attributes:true, attributeFilter:['disabled'] });
   update();
 })();

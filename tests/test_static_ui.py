@@ -1112,6 +1112,8 @@ def test_floating_edit_button_stays_below_notice_and_dialogs():
         return int(re.search(r"z-index: *(\d+)", body).group(1))
 
     assert z_index("#panel-edit #editGo.is-floating") < z_index(".pwa-update-notice") < z_index(".modal-backdrop")
+    # 提示框不吃點擊，只能讓開：12px 邊距 + 52px 按鈕 + 12px 間隔。
+    assert "body:has(#editGo.is-floating) .app-toast { bottom:calc(env(safe-area-inset-bottom, 0px) + 76px); }" in styles
 
 
 def test_desktop_compare_image_fits_the_fixed_stage():
